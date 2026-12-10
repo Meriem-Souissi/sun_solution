@@ -20,7 +20,7 @@ const Products = () => {
             </h1>
             <p className="text-slate-custom text-[16.5px] mt-4 max-w-[56ch] leading-relaxed">
               Fournisseur de référence en équipements solaires certifiés. De la
-              fourniture de panneaux haute efficacité aux onduleurs et batteries
+              fourniture de modules haute efficacité aux onduleurs et batteries
               de stockage, nous accompagnons les particuliers et professionnels
               vers une autonomie énergétique rentable.
             </p>
@@ -41,36 +41,6 @@ const Products = () => {
 
       {/* TRUST STRIP SECTION */}
       <TrustBar />
-
-      {/* CTA BAND */}
-      {/* <section className="bg-(--forest) text-(--cream) py-24">
-        <div className="max-w-[1160px] mx-auto px-8 flex items-center justify-between gap-10 flex-wrap">
-          <div>
-            <h2 className="font-serif text-2xl md:text-3xl text-(--cream) max-w-[16ch] leading-tight font-medium">
-              Besoin d'un projet complet plutôt que d'un produit seul ?
-            </h2>
-            <p className="text-[#C7D2C9] mt-3 max-w-[44ch] text-[15.5px]">
-              Étude, installation et mise en service : nos équipes s'occupent de
-              tout, du dimensionnement au raccordement.
-            </p>
-          </div>
-          <Link
-            href="/devis"
-            className="inline-flex items-center justify-center gap-2.5 bg-(--sage) text-(--forest-deep) px-7 py-4 rounded-full font-bold text-sm hover:bg-(--white) transition-colors group"
-          >
-            <span>Demander une étude gratuite</span>
-            <svg
-              className="w-3.75 h-3.75 transition-transform group-hover:translate-x-0.75"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </Link>
-        </div>
-      </section> */}
     </main>
   );
 };

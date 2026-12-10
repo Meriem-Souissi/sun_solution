@@ -9,7 +9,7 @@ const HeroSection = () => {
   const infoTab = [
     { number: "+X", desc: "installations réalisées" },
     { number: "8 ans", desc: "d'expérience terrain" },
-    { number: "15 ans", desc: "garantie panneaux" },
+    { number: "15 ans", desc: "garantie modules" },
   ];
   return (
     <>
@@ -35,7 +35,7 @@ const HeroSection = () => {
             <div className="flex gap-4 mt-9 flex-wrap">
               <Link href="/devis">
                 <BlueButton icon={<ArrowIcon />} className="px-6 py-4">
-                  Demander une étude gratuite
+                  Demander une étude
                 </BlueButton>
               </Link>
               <Link
@@ -63,7 +63,7 @@ const HeroSection = () => {
             <div className="rounded-2xl overflow-hidden h-[380px] lg:h-[520px] shadow-2xl relative">
               <Image
                 src={imgHeroSection}
-                alt="Maison équipée de panneaux solaires, vue aérienne"
+                alt="Maison équipée de modules solaires, vue aérienne"
                 fill
                 className="object-cover saturate-105"
                 priority

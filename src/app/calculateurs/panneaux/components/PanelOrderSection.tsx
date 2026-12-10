@@ -49,13 +49,13 @@ const PanelOrderSection = () => {
         </p>
       </div>
 
-      {/* Select Type des panneaux commande */}
+      {/* Select Type des modules commande */}
       <div className="mb-5.5">
         <label
           htmlFor="typeOnduleurCommande"
           className="block text-xs font-semibold text-(--ink) mb-2.5"
         >
-          Type des panneaux
+          Type des modules
         </label>
         <select
           id="typeOnduleurCommande"

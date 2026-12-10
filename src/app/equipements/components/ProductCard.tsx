@@ -111,8 +111,8 @@ export default function ProductCard({ product }: { product: Product }) {
                           {model.power}
                           {product.category === "Variateurs solaires"
                             ? "HP"
-                            : product.category === "Panneaux solaires"
-                              ? "W"
+                            : product.category === "Modules solaires"
+                              ? "Wc"
                               : "kW"}
                         </button>
                       );
@@ -204,7 +204,7 @@ export default function ProductCard({ product }: { product: Product }) {
                     href={`${product.calculator}/?equipement=${product.id}`}
                     className="product-card-icon after:content-[attr(data-tip)]"
                     data-tip="Vérifier la compatibilité"
-                    aria-label="Calculer le nombre de panneaux nécessaires"
+                    aria-label="Calculer le nombre de modules nécessaires"
                   >
                     <CalculatorIcon />
                   </Link>

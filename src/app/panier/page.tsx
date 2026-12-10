@@ -3,20 +3,20 @@
 import React, { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 
-interface CartItem {
+type CartItem = {
   id: string | number;
   nom: string;
   quantite: number;
-}
+};
 
-interface OrderFormState {
+type OrderFormState = {
   nom: string;
   telephone: string;
   email: string;
   reception: "livraison" | "retrait";
   adresse: string;
   message: string;
-}
+};
 
 const KEY = "panierSolaire";
 const MAX_QTY = 10000;
@@ -112,7 +112,7 @@ export default function CartPage() {
     updateCart([]);
   };
 
-  const isPanel = (nom: string) => /panneau|jonsol/i.test(nom);
+  const isPanel = (nom: string) => /module|jonsol/i.test(nom);
 
   const totalArticles = panier.reduce((sum, it) => sum + it.quantite, 0);
 
@@ -199,9 +199,7 @@ export default function CartPage() {
 
                         <div>
                           <div className="text-[12px] font-semibold text-(--gold-deep) mb-[3px]">
-                            {isPanel(it.nom)
-                              ? "Panneaux solaires"
-                              : "Onduleurs"}
+                            {isPanel(it.nom) ? "Modules solaires" : "Onduleurs"}
                           </div>
                           <h3 className="font-serif font-medium text-[17.5px] text-(--ink) leading-[1.3]">
                             {it.nom}
@@ -296,7 +294,7 @@ export default function CartPage() {
               {/* SECTION SUMMARY & FORM */}
               <aside className="sticky top-[96px] bg-(--white) border border-(--line) rounded-[20px] p-[30px] max-[560px]:p-[24px_20px] shadow-[0_30px_60px_-36px_rgba(20,72,112,0.35)]">
                 <h2 className="font-serif font-medium text-[22px] text-(--ink) mb-[6px]">
-                  Finaliser la commande
+                  Demander votre devis
                 </h2>
                 <dl
                   className="my-[18px] mb-[6px] bg-(--cream) border border-(--line) rounded-[14px] p-[2px_20px]"
@@ -513,7 +511,7 @@ export default function CartPage() {
                 Votre panier est vide
               </h2>
               <p className="text-(--slate) text-[15.5px] max-w-[44ch] mx-auto mb-[28px]">
-                Ajoutez des panneaux ou des onduleurs depuis la boutique, ils
+                Ajoutez des modules ou des onduleurs depuis la boutique, ils
                 apparaîtront ici.
               </p>
               <Link

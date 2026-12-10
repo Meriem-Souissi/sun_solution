@@ -4,9 +4,9 @@ export const PRODUCTS: Product[] = [
   {
     id: "jonsol-550",
     title: "JONSOL 550 W (Demi-cellules)",
-    category: "Panneaux solaires",
+    category: "Modules solaires",
     description:
-      "Le panneau solaire JONSOL JSM144-550 (série 182, technologie demi-cellules monocristallines) est un module photovoltaïque de haute puissance conçu pour les installations résidentielles et commerciales.",
+      "Le module solaire JONSOL JSM144-550 (série 182, technologie demi-cellules monocristallines) est un module photovoltaïque de haute puissance conçu pour les installations résidentielles et commerciales.",
     features: [
       "Technologie Half-Cut Monocristallin",
       "Rendement élevé même par faible ensoleillement",
@@ -14,8 +14,8 @@ export const PRODUCTS: Product[] = [
     image: "/images/equipements/jonsol.jpg",
     techSheetUrl: "/fiches-techniques/fiche technique Jonsol.pdf",
     badge: { label: "Top Vente", variant: "gold" },
-    calculator: "/calculateurs/panneaux",
-    models: [{ name: "JONSOL 550 W (Demi-cellules)", power: 500 }],
+    calculator: "/calculateurs/modules",
+    models: [{ name: "JONSOL 550 W (Demi-cellules)", power: 550 }],
   },
   {
     id: "huawei-sun2000-2-4-6",

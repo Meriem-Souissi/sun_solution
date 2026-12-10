@@ -30,7 +30,7 @@ const PROJECTS_DATA: Project[] = [
     kwc: 11,
     gov: "Zaghouan",
     title: "Éclairage Public Solaire",
-    description: "Système autonome de luminaires LED par panneaux solaires.",
+    description: "Système autonome de luminaires LED par modules solaires.",
     image: "/images/projets/eclairage public.jpg",
   },
   {
@@ -50,7 +50,7 @@ const PROJECTS_DATA: Project[] = [
     gov: "Mahdia",
     title: "Toiture Solaire Tertiaire",
     description:
-      "Système autonome d’alimentation électrique d’une habitation par panneaux solaires photovoltaïques Off-Grid.",
+      "Système autonome d’alimentation électrique d’une habitation par modules solaires photovoltaïques Off-Grid.",
     image: "/images/projets/installation-off-grid.jpg",
   },
   {

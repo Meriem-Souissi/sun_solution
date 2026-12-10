@@ -367,7 +367,7 @@ const Devis = () => {
       {/* PAGE HERO */}
       <section className="pt-16 pb-9">
         <div className="max-w-180 mx-auto px-8">
-          <div className="section-title">Etude gratuite & sans engagement</div>
+          <div className="section-title">Etude sans engagement</div>
           <h1 className="text-(--ink) font-serif text-3xl sm:text-4xl md:text-5xl font-medium leading-tight">
             Passez à l'Energie Solaire en Toute Sérénité
           </h1>
@@ -421,7 +421,7 @@ const Devis = () => {
                 <MapsIcon />
                 <div>
                   <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                    Rue De Riadh, Mutuelleville, Tunisie
+                    3 Rue De Riadh, Mutuelleville, 1082 El Menzah, Tunisie
                   </b>
                   <span className="text-[14.5px] text-[#59636B]">
                     <a

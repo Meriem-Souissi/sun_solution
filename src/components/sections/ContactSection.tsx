@@ -85,7 +85,7 @@ const Contact = () => {
             <MapsIcon />
             <div>
               <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                Rue De Riadh, Mutuelleville, Tunisie
+                3 Rue De Riadh, Mutuelleville, 1082 El Menzah, Tunisie
               </b>
               <span className="text-[14.5px] text-(--slate)">
                 <a

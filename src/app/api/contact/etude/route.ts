@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
     // Envoi de l'e-mail
     await sendEmail({
-      subject: `[Etude gratuite] Nouvelle demande de ${nom}`,
+      subject: `[Etude] Nouvelle demande de ${nom}`,
       htmlContent: htmlContent,
       replyTo: email,
     });

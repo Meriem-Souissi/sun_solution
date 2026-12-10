@@ -15,7 +15,7 @@ const BandImage = () => {
         <div className="absolute inset-0 z-0">
           <Image
             src={bandImage}
-            alt="Panneau solaire sous un ciel bleu"
+            alt="Module solaire sous un ciel bleu"
             fill
             // className="object-cover"
           />

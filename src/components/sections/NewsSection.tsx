@@ -25,7 +25,7 @@ const news_slides: NewsSlide[] = [
     badge: "Nouveauté Produit",
     title: "Maximisez votre production avec les modules JONSOL 550W",
     description:
-      "Découvrez la nouvelle génération de panneaux monocristallins à technologie Half-Cut. Rendement exceptionnel, même par faible ensoleillement.",
+      "Découvrez la nouvelle génération de modules monocristallins à technologie Half-Cut. Rendement exceptionnel, même par faible ensoleillement.",
     ctaText: "Voir la fiche technique",
     ctaLink: "/fiche technique Jonsol.pdf",
     isExternalPdf: true,
@@ -34,9 +34,9 @@ const news_slides: NewsSlide[] = [
   {
     id: "simulator",
     badge: "Outil Gratuit",
-    title: "Calculez vos besoins en panneaux solaires en 2 clics",
+    title: "Calculez vos besoins en modules solaires en 2 clics",
     description:
-      "Utilisez notre nouveau simulateur interactif pour estimer le nombre exact de panneaux et la puissance crête (kWc) nécessaire à votre projet.",
+      "Utilisez notre nouveau simulateur interactif pour estimer le nombre exact de modules et la puissance crête (kWc) nécessaire à votre projet.",
     ctaText: "Essayer le simulateur",
     ctaLink: "#simulateur",
     image: "/images/new2.jpg",
@@ -58,7 +58,7 @@ const news_slides: NewsSlide[] = [
     title: "Vos démarches d'autorisation et de raccordement simplifiées",
     description:
       "Sun Solution prend en charge l'intégralité de votre dossier technique et administratif du premier rendez-vous à la mise en service.",
-    ctaText: "Demander une étude gratuite",
+    ctaText: "Demander une étude",
     ctaLink: "/contact",
     image: "/images/new4.jpg",
   },

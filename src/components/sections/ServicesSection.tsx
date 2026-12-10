@@ -10,12 +10,12 @@ const ServicesSection = () => {
     {
       index: "02",
       title: "Fourniture",
-      text: "Assurer la fourniture des equipements necessaires à installation photovoltaïque: panneaux solaires, onduleurs, coffrets DC/AC, câblage et accessoires.",
+      text: "Assurer la fourniture des equipements necessaires à installation photovoltaïque: modules solaires, onduleurs, coffrets DC/AC, câblage et accessoires.",
     },
     {
       index: "03",
       title: "Installation",
-      text: "Pose de panneaux en toiture, ombrière ou au sol, dimensionnée selon votre consommation et l'exposition de votre site.",
+      text: "Pose de modules en toiture, ombrière ou au sol, dimensionnée selon votre consommation et l'exposition de votre site.",
     },
     {
       index: "04",

@@ -13,7 +13,7 @@ const PanelCompatibility = () => {
     return isFinite(parsed) && parsed > 0 ? parsed : 0;
   }, [kwcInput]);
 
-  // Calcul du nombre de panneaux requis (arrondi à l'entier supérieur)
+  // Calcul du nombre de modules requis (arrondi à l'entier supérieur)
   const panelCount = useMemo(() => {
     if (numericKwc <= 0) return 0;
     return Math.ceil((numericKwc * 1000) / PANEL_POWER_WATT - 1e-9);
@@ -39,7 +39,7 @@ const PanelCompatibility = () => {
       <div className="section-title"> Simulateur solaire</div>
       {/* Titre */}
       <h2 className="font-serif text-(--ink) text-2xl sm:text-3xl md:text-[34px] font-medium leading-[1.14] tracking-tight mb-3 max-w-[15ch]">
-        Calculez vos panneaux sur mesure
+        Calculez vos modules sur mesure
       </h2>
 
       <p className="text-(--slate-custom) text-[15.5px] mb-7.5">
@@ -115,10 +115,10 @@ const PanelCompatibility = () => {
       >
         <div className="flex items-baseline justify-between gap-4 py-5 border-b border-(--line)">
           <dt className="text-[14.5px] text-(--slate-custom)">
-            Nombre de panneaux requis :
+            Nombre de modules requis :
           </dt>
           <dd className="font-serif font-medium text-2xl sm:text-[28px] text-(--forest) text-right leading-none">
-            {panelCount} {panelCount > 1 ? "panneaux" : "panneau"}
+            {panelCount} {panelCount > 1 ? "modules" : "module"}
           </dd>
         </div>
 
@@ -133,7 +133,7 @@ const PanelCompatibility = () => {
       </dl>
 
       <p className="mt-4.5 text-[12.5px] text-(--slate-custom) leading-normal">
-        Calcul basé sur des panneaux de 550 W (JONSOL JSM144-550). Estimation
+        Calcul basé sur des modules de 550 W (JONSOL JSM144-550). Estimation
         indicative, sujette à étude technique.
       </p>
     </div>

@@ -23,7 +23,7 @@ const ProcedureSection = () => {
     {
       step: "04",
       title: "Installation",
-      text: "Pose des panneaux, de l'onduleur et du câblage, chantier propre.",
+      text: "Pose des modules, de l'onduleur et du câblage, chantier propre.",
       meta: "1 à 3 jours",
     },
     {
