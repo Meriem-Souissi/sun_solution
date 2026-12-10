@@ -100,6 +100,16 @@ export default function CartPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (
+      !formData.nom ||
+      !formData.telephone ||
+      !formData.email ||
+      !formData.reception ||
+      !formData.adresse
+    ) {
+      alert("Veuillez remplir tous les champs obligatoires.");
+      return;
+    }
     if (panier.length === 0) return;
 
     const orderData = {

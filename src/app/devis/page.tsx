@@ -1,11 +1,8 @@
 "use client";
 import React, { useState, ChangeEvent, FormEvent } from "react";
-import ArrowTiltedIcon from "../../components/icons/ArrowTiltedIcon";
-import MapsIcon from "./../../components/icons/MapsIcon";
-import PhoneIcon from "./../../components/icons/PhoneIcon";
 import BlueButton from "./../../components/ui/BlueButton";
-import MailIcon from "./../../components/icons/MailIcon";
 import FileInput from "./../../components/ui/FileInput";
+import ConatctInfos from "./../../components/ui/ConatctInfos";
 
 type ClientType = "physique" | "morale";
 type ProjectType = "autorisation" | "autoproduction" | "pompage";
@@ -291,18 +288,34 @@ const Devis = () => {
   // Soumission du formulaire
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    // if (
-    //   !formData.d_pv_onduleur ||
-    //   !formData.d_onduleur_compteur ||
-    //   !formData.d_pv_regard ||
-    //   !formData.roofType ||
-    //   !formData.structureType
-    // ) {
-    //   alert(
-    //     "Veuillez remplir tous les détails pour les dimensions de l'installation.",
-    //   );
-    //   return;
-    // }
+    if (formData.projectType === "pompage") {
+      if (
+        !formData.distnace_pv_motopompe ||
+        !formData.localPump ||
+        !formData.typeSpring ||
+        !formData.pumpingNeed ||
+        !formData.structureType
+      ) {
+        alert(
+          "Veuillez remplir tous les détails pour les dimensions de l'installation.",
+        );
+        return;
+      }
+    } else {
+      if (
+        !formData.d_pv_onduleur ||
+        !formData.d_onduleur_compteur ||
+        !formData.d_pv_regard ||
+        !formData.roofType ||
+        !formData.structureType
+      ) {
+        alert(
+          "Veuillez remplir tous les détails pour les dimensions de l'installation.",
+        );
+        return;
+      }
+    }
+
     console.log("Formulaire soumis :", formData);
     setSubmitted(true);
     window.scrollTo({ top: 200, behavior: "smooth" });
@@ -393,49 +406,7 @@ const Devis = () => {
             </p>
 
             <div className="space-y-4">
-              <div className="flex gap-4 border-t border-(--line) py-5">
-                <MailIcon />
-                <div>
-                  <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                    Email
-                  </b>
-                  <span className="text-[14.5px] text-[#59636B]">
-                    info@sun-sol.tn
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-4 border-t border-(--line) py-5">
-                <PhoneIcon />
-                <div>
-                  <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                    Téléphone
-                  </b>
-                  <span className="text-[14.5px] text-[#59636B]">
-                    +216 71 781 089
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-4 border-y border-(--line) py-5">
-                <MapsIcon />
-                <div>
-                  <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                    3 Rue De Riadh, Mutuelleville, 1082 El Menzah, Tunisie
-                  </b>
-                  <span className="text-[14.5px] text-[#59636B]">
-                    <a
-                      className="inline-flex items-center gap-1.5 font-semibold text-(--gold) hover:text-[#F2B15A] transition-colors"
-                      href="https://www.google.com/maps/place/CCDH+Training/@36.8348083,10.165009,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd336182427403:0xf1a29571490b9d22!8m2!3d36.834804!4d10.1675839!16s%2Fg%2F11g8_6x8y4?entry=ttu&g_ep=EgoyMDI2MDkyMy4wIKXMDSoASAFQAw%3D%3D"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Voir sur Google Maps
-                      <ArrowTiltedIcon />
-                    </a>
-                  </span>
-                </div>
-              </div>
+              <ConatctInfos />
             </div>
           </div>
 

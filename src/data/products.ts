@@ -78,8 +78,8 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: "huawei-sun2000-30-40",
-    title: "Onduleur Huawei SUN2000 (30-40)",
+    id: "huawei-sun2000-30-40-50",
+    title: "Onduleur Huawei SUN2000 (30-40-50)",
     category: "Onduleurs triphasés",
     description:
       "La gamme Huawei SUN2000 (30–40 kW) regroupe des onduleurs triphasés adaptés aux installations photovoltaïques de moyenne et grande puissance, notamment dans les secteurs commercial et industriel.",

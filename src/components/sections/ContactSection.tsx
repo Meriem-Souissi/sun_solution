@@ -1,12 +1,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import MailIcon from "../icons/MailIcon";
-import MapsIcon from "../icons/MapsIcon";
-import PhoneIcon from "../icons/PhoneIcon";
+
 import BigCheckIcon from "../icons/BigCheckIcon";
-import ArrowTiltedIcon from "../icons/ArrowTiltedIcon";
 import BlueButton from "../ui/BlueButton";
+import ConatctInfos from "../ui/ConatctInfos";
 
 const Field = ({
   label,
@@ -57,49 +55,7 @@ const Contact = () => {
         <div className="contact-info">
           <div className="section-title">Contactez-nous</div>
 
-          <div className="flex gap-4 border-t border-(--line) py-5">
-            <MailIcon />
-            <div>
-              <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                Email
-              </b>
-              <span className="text-[14.5px] text-(--slate)">
-                info@sun-sol.tn
-              </span>
-            </div>
-          </div>
-
-          <div className="flex gap-4 border-t border-(--line) py-5">
-            <PhoneIcon />
-            <div>
-              <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                Téléphone
-              </b>
-              <span className="text-[14.5px] text-(--slate)">
-                +216 71 781 089
-              </span>
-            </div>
-          </div>
-
-          <div className="flex gap-4 border-y border-(--line) py-5">
-            <MapsIcon />
-            <div>
-              <b className="mb-0.5 block text-sm font-semibold text-[#17242E]">
-                3 Rue De Riadh, Mutuelleville, 1082 El Menzah, Tunisie
-              </b>
-              <span className="text-[14.5px] text-(--slate)">
-                <a
-                  className="inline-flex items-center gap-1.5 font-semibold text-(--gold) hover:text-[#F2B15A] transition-colors"
-                  href="https://www.google.com/maps/place/CCDH+Training/@36.8348083,10.165009,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd336182427403:0xf1a29571490b9d22!8m2!3d36.834804!4d10.1675839!16s%2Fg%2F11g8_6x8y4?entry=ttu&g_ep=EgoyMDI2MDkyMy4wIKXMDSoASAFQAw%3D%3D"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Voir sur Google Maps
-                  <ArrowTiltedIcon />
-                </a>
-              </span>
-            </div>
-          </div>
+          <ConatctInfos />
         </div>
 
         {/* ==================== CONTACT FORMS ==================== */}

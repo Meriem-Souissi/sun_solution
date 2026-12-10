@@ -61,7 +61,7 @@ const PROJECTS_DATA: Project[] = [
     title: "Centrale Solaire Photovoltaïque",
     description:
       "Réalisation et accompagnement des projets de centrales photovoltaïques sous le régime d’autorisation, de l’étude à la mise en service.",
-    image: "/images/projets/centrale.jpg",
+    image: "/images/projets/centrale-zaghouan.jpg",
   },
   {
     id: "centrale-palma",
@@ -71,7 +71,7 @@ const PROJECTS_DATA: Project[] = [
     title: "Centrale Photovoltaïque",
     description:
       "Réalisation et accompagnement des projets de centrales photovoltaïques sous le régime d’autorisation, de l’étude à la mise en service.",
-    image: "/images/projets/centrale.jpg",
+    image: "/images/projets/centrale-gafsa.jpg",
   },
 ];
 
