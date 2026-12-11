@@ -36,7 +36,7 @@ const PROJECTS_DATA: Project[] = [
   {
     id: "pompage-gafsa",
     category: "Agriculture",
-    kwc: 50,
+    kwc: 52,
     gov: "Gafsa",
     title: "Pompage Solaire Photovoltaïque",
     description:
@@ -53,16 +53,7 @@ const PROJECTS_DATA: Project[] = [
       "Système autonome d’alimentation électrique d’une habitation par modules solaires photovoltaïques Off-Grid.",
     image: "/images/projets/installation-off-grid.jpg",
   },
-  {
-    id: "centrale-mecano",
-    category: "Centrale",
-    kwc: 165,
-    gov: "Zaghouan",
-    title: "Centrale Solaire Photovoltaïque",
-    description:
-      "Réalisation et accompagnement des projets de centrales photovoltaïques sous le régime d’autorisation, de l’étude à la mise en service.",
-    image: "/images/projets/centrale zaghouan.jpg",
-  },
+
   {
     id: "centrale-palma",
     category: "Centrale",
@@ -70,8 +61,18 @@ const PROJECTS_DATA: Project[] = [
     gov: "Gafsa",
     title: "Centrale Photovoltaïque",
     description:
-      "Réalisation et accompagnement des projets de centrales photovoltaïques sous le régime d’autorisation, de l’étude à la mise en service.",
+      "Réalisation et accompagnement des projets de centrales photovoltaïques sous le régime d’autoproduction, de l’étude à la mise en service.",
     image: "/images/projets/centrale gafsa.jpg",
+  },
+  {
+    id: "centrale-mecano",
+    category: "Centrale",
+    kwc: 165,
+    gov: "Zaghouan",
+    title: "Centrale Solaire Photovoltaïque",
+    description:
+      "Réalisation et accompagnement des projets de centrales photovoltaïques sous le régime d’autoproduction, de l’étude à la mise en service.",
+    image: "/images/projets/centrale zaghouan.jpg",
   },
 ];
 
