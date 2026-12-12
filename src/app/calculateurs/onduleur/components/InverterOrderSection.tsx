@@ -27,6 +27,11 @@ const InverterOrderSection = ({
       (item: any) => item.id === articleId,
     );
 
+    if (!selectedModel) {
+      alert("Veuillez choisir le modèle.");
+      return;
+    }
+
     if (indexArticle !== -1) {
       existingCart[indexArticle].quantite += quantity;
     } else {

@@ -35,6 +35,10 @@ const InverterOrderSection = () => {
     const indexArticle = existingCart.findIndex(
       (item: any) => item.id === articleId,
     );
+    if (!selectedModel) {
+      alert("Veuillez choisir le modèle.");
+      return;
+    }
 
     if (indexArticle !== -1) {
       existingCart[indexArticle].quantite += quantity;
