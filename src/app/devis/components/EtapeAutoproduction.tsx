@@ -6,7 +6,7 @@ import TextField from "@/components/ui/TextField";
 import { FormState } from "@/types/devis";
 
 type EtapeAutoproductionProps = {
-  formData: FormState; // les réponses, gardées dans la page
+  formData: FormState; // les réponses, gardées dans DevisForm
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
   handleFileChange: (
     key: keyof FormState,

@@ -2,10 +2,11 @@ import { ChangeEvent } from "react";
 import RadioGroup from "@/components/ui/RadioGroup";
 import SelectField from "@/components/ui/SelectField";
 import TextField from "@/components/ui/TextField";
+import { troisEtagesPossible } from "../validation";
 import { FormState } from "@/types/devis";
 
 type EtapeDimensionsProps = {
-  formData: FormState; // les réponses, gardées dans la page
+  formData: FormState; // les réponses, gardées dans DevisForm
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 
@@ -16,8 +17,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
     { value: "un étage", label: "Un étage" },
     { value: "deux étages", label: "Deux étages" },
   ];
-  // "Trois étages" est proposé seulement en moyenne tension ou en pompage
-  if (formData.tensionType === "mt" || formData.projectType === "pompage") {
+  if (troisEtagesPossible(formData)) {
     optionsStructure.push({ value: "trois étages", label: "Trois étages" });
   }
 
@@ -28,9 +28,9 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
         <>
           <TextField
             label="Distance entre le champ PV et le local de la moto pompe *"
-            name="distnace_pv_motopompe"
+            name="distance_pv_motopompe"
             placeholder="Ex: 10 m"
-            value={formData.distnace_pv_motopompe}
+            value={formData.distance_pv_motopompe}
             onChange={handleChange}
           />
 
@@ -51,7 +51,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
             name="typeSpring"
             value={formData.typeSpring}
             options={[
-              { value: "puit", label: "Puits" },
+              { value: "puits", label: "Puits" },
               { value: "forage", label: "Forage" },
             ]}
             onChange={handleChange}

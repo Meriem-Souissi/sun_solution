@@ -5,7 +5,7 @@ import { TYPES_CULTURE } from "@/data/formDevis";
 import { FormState } from "@/types/devis";
 
 type EtapePompageProps = {
-  formData: FormState; // les réponses, gardées dans la page
+  formData: FormState; // les réponses, gardées dans DevisForm
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 
@@ -31,9 +31,9 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
 
       <TextField
         label="Site d'implantation *"
-        name="pSiteImplimentation"
+        name="pSiteImplantation"
         placeholder="Localisation ..."
-        value={formData.pSiteImplimentation}
+        value={formData.pSiteImplantation}
         onChange={handleChange}
       />
 

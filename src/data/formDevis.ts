@@ -37,7 +37,7 @@ export const FORM_INITIAL: FormState = {
 
   pPuissanceMoteur: "",
   pWaterLevel: "",
-  pSiteImplimentation: "",
+  pSiteImplantation: "",
   pEspaceModules: "",
   pEspaceModulesSpecifier: "",
   pTypesCulture: "",
@@ -50,10 +50,10 @@ export const FORM_INITIAL: FormState = {
   roofTypeSpecified: "",
   structureType: "un étage",
 
-  distnace_pv_motopompe: "",
+  distance_pv_motopompe: "",
   localPump: "oui",
   pumpingNeed: "saisonnier",
-  typeSpring: "puit",
+  typeSpring: "puits",
 };
 
 // Les choix de la liste "Type de culture"

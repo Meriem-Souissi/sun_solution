@@ -35,8 +35,6 @@ const FileInput = ({
     text = file.name;
     hasFile = true;
   }
-  console.log("filesArray", filesArray);
-  console.log("fileList", fileList);
 
   // Suppression d'un fichier unique (mode simple)
   const handleRemoveSingle = (e: React.MouseEvent<HTMLButtonElement>) => {

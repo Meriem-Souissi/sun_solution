@@ -4,7 +4,7 @@ import TextField from "@/components/ui/TextField";
 import { FormState } from "@/types/devis";
 
 type EtapeAutorisationProps = {
-  formData: FormState; // les réponses, gardées dans la page
+  formData: FormState; // les réponses, gardées dans DevisForm
   handleChange: (e: ChangeEvent<HTMLInputElement>) => void;
   handleFileChange: (
     key: keyof FormState,

@@ -10,7 +10,7 @@ type MtTypeSuperficie =
   | "Aucune surface disponible";
 type TypeDeStructure = "un étage" | "deux étages" | "trois étages";
 type LocalPump = "oui" | "non";
-type TypeSpring = "puit" | "forage";
+type TypeSpring = "puits" | "forage";
 type PumpingNeed = "saisonnier" | "annuel";
 
 export type FormState = {
@@ -56,7 +56,7 @@ export type FormState = {
   // Étape 2 - Branche Pompage
   pPuissanceMoteur: string;
   pWaterLevel: string;
-  pSiteImplimentation: string;
+  pSiteImplantation: string;
   pEspaceModules: string;
   pEspaceModulesSpecifier: string;
   pTypesCulture: string;
@@ -71,7 +71,7 @@ export type FormState = {
   structureType: TypeDeStructure;
 
   // Étape 3 - Branche Dimensions de l'installation (Pompage)
-  distnace_pv_motopompe: string;
+  distance_pv_motopompe: string;
   localPump: LocalPump;
   pumpingNeed: PumpingNeed;
   typeSpring: TypeSpring;
