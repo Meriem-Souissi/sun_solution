@@ -2,11 +2,6 @@
 
 import { useRef, useEffect } from "react";
 import Image from "next/image";
-import new1 from "./../../../public/images/new1.jpg";
-import new2 from "./../../../public/images/new2.jpg";
-import new3 from "./../../../public/images/new3.jpg";
-import new4 from "./../../../public/images/new4.jpg";
-import new5 from "./../../../public/images/new5.jpg";
 
 type NewsSlide = {
   id: string;

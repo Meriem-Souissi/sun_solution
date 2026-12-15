@@ -2,7 +2,7 @@
 
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import BlueButton from "@/components/ui/BlueButton";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState } from "react";
 
 const MOTO_POMPE_POWER = [
   { name: "5 HP", value: 5 },
@@ -28,10 +28,58 @@ const VARIATOR_MODELS = [
   { name: "INVT GD100-PV (40 ou 45 HP)", power: 40 },
 ];
 
+// Vérifie si le variateur choisi est compatible avec la puissance de la motopompe.
+// Fonction simple, hors du composant : elle reçoit tout ce dont elle a besoin en paramètres.
+function verifierCompatibilite(
+  puissanceMotopompe: string,
+  puissanceVariateur: string,
+  variateur: string,
+) {
+  if (puissanceMotopompe == "") {
+    return {
+      status: "Sélectionner la puissance de la motopompe",
+      state: "pending", // pending, ok, bad
+    };
+  }
+  if (puissanceVariateur == "") {
+    return {
+      status: "Sélectionner la puissance du variateur.",
+      state: "pending", // pending, ok, bad
+    };
+  }
+
+  if (
+    puissanceMotopompe === puissanceVariateur &&
+    parseFloat(puissanceMotopompe) > 0 &&
+    parseFloat(puissanceVariateur) > 0
+  ) {
+    return {
+      status: `✅ Compatible ! Un variateur de ${variateur} convient parfaitement pour une motopompe de ${puissanceMotopompe} HP.`,
+      state: "ok",
+    };
+  } else {
+    return {
+      status: `❌ Incompatible. Un variateur de ${variateur} n'est pas compatible pour une motopompe de ${puissanceMotopompe} HP.`,
+      state: "bad",
+    };
+  }
+}
+
+// Message affiché tant que l'utilisateur n'a pas cliqué sur « Vérifier la compatibilité »
+const RESULTAT_INITIAL = {
+  status:
+    "Choisissez les puissances puis cliquez sur « Vérifier la compatibilité »",
+  state: "pending",
+};
+
 const InverterCompatibility = () => {
   const [motoPompePower, setmotoPompePower] = useState<string>("");
   const [selectedVariator, setSelectedVariator] = useState<string>("");
   const [variatorPower, setVariatorPower] = useState<string>("");
+
+  // Résultat mémorisé : il ne change qu'au clic sur le bouton
+  const [compatibilityResult, setCompatibilityResult] =
+    useState(RESULTAT_INITIAL);
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -43,40 +91,15 @@ const InverterCompatibility = () => {
     } else {
       setVariatorPower("");
     }
+    setCompatibilityResult(RESULTAT_INITIAL); // la sélection a changé : l'ancien résultat n'est plus valable
   };
 
-  // Calcul dynamique de la compatibilité
-  const compatibilityResult = useMemo(() => {
-    if (motoPompePower == "") {
-      return {
-        status: "Sélectionner la puissance de la motopompe",
-        state: "pending", // pending, ok, bad
-      };
-    }
-    if (variatorPower == "") {
-      return {
-        status: "Sélectionner la puissance du variateur.",
-        state: "pending", // pending, ok, bad
-      };
-    }
-
-    if (
-      motoPompePower === variatorPower &&
-      parseFloat(motoPompePower) > 0 &&
-      parseFloat(variatorPower) > 0
-    ) {
-      console.log("ok");
-      return {
-        status: `✅ Compatible ! Un variateur de ${selectedVariator} convient parfaitement pour une motopompe de ${motoPompePower} HP.`,
-        state: "ok",
-      };
-    } else {
-      return {
-        status: `❌ Incompatible. Un variateur de ${selectedVariator} n'est pas compatible pour une motopompe de ${motoPompePower} HP.`,
-        state: "bad",
-      };
-    }
-  }, [motoPompePower, selectedVariator]);
+  // Clic sur « Vérifier la compatibilité » : on calcule puis on enregistre le résultat
+  const handleVerifier = () => {
+    setCompatibilityResult(
+      verifierCompatibilite(motoPompePower, variatorPower, selectedVariator),
+    );
+  };
 
   return (
     <div className="bg-(--white) border border-(--line) rounded-[22px] p-6 sm:p-11 max-w-140 mx-auto mb-7 shadow-[0_30px_60px_-34px_rgba(20,72,112,0.35)]">
@@ -102,7 +125,10 @@ const InverterCompatibility = () => {
         <select
           id="puissanceMotopompe"
           value={motoPompePower}
-          onChange={(e) => setmotoPompePower(e.target.value)}
+          onChange={(e) => {
+            setmotoPompePower(e.target.value);
+            setCompatibilityResult(RESULTAT_INITIAL); // idem : on efface l'ancien résultat
+          }}
           className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl font-sans text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
         >
           <option value="">Sélectionnez la puissance de la motopompe</option>
@@ -141,7 +167,7 @@ const InverterCompatibility = () => {
       <BlueButton
         type="button"
         icon={<ArrowIcon />}
-        onClick={() => {}}
+        onClick={handleVerifier}
         className="mb-6.5"
       >
         Vérifier la compatibilité

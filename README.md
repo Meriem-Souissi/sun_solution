@@ -1,5 +1,27 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## ⚠️ Avant le lancement officiel
+
+Le site est actuellement une **démo** (lien Vercel partagé, pas encore en production).
+Avant de le mettre en ligne sur le vrai domaine, ne pas oublier :
+
+### Obligatoire
+
+- [ ] **Supprimer le bloc `robots`** dans `src/app/layout.tsx`
+      (`robots: { index: false, follow: false }`).
+      Il empêche Google d'afficher la démo. S'il reste, le vrai site sera **invisible sur Google**.
+- [ ] **Remplacer l'adresse de `metadataBase`** dans `src/app/layout.tsx`
+      (`https://sun-solution.vercel.app` → le vrai domaine, ex. : `https://www.sun-sol.tn`).
+      Elle sert à construire les liens complets, comme l'image de l'aperçu WhatsApp / Facebook.
+
+### Conseillé (référencement Google)
+
+- [ ] Ajouter `src/app/sitemap.ts` (liste des pages du site pour Google).
+- [ ] Ajouter `src/app/robots.ts` (règles pour les robots des moteurs de recherche).
+- [ ] Inscrire le site dans **Google Search Console** et y envoyer le sitemap.
+- [ ] Vérifier l'aperçu du lien avec le *Sharing Debugger* de Facebook
+      (developers.facebook.com/tools/debug).
+
 ## Getting Started
 
 First, run the development server:

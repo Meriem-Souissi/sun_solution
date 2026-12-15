@@ -19,7 +19,7 @@ export const useShoopingCartCount = () => {
         return parsed.reduce((sum, item) => {
           return sum + (parseInt(item.quantite, 10) || 0);
         }, 0);
-      } catch (e) {
+      } catch {
         return 0;
       }
     };
@@ -35,15 +35,9 @@ export const useShoopingCartCount = () => {
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("cartUpdated", handleStorageChange);
 
-    // Fonction globale optionnelle si d'autres composants déclenchent un rafraîchissement manuel
-    (window as any).refreshHeaderCart = () => {
-      setShoopingCartCount(calculateCount());
-    };
-
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("cartUpdated", handleStorageChange);
-      delete (window as any).refreshHeaderCart;
     };
   }, []);
 

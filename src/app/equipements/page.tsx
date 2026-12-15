@@ -1,8 +1,14 @@
-"use client";
-import { PRODUCTS } from "./../../data/products";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { PRODUCTS } from "@/data/products";
 import ProductCard from "./components/ProductCard";
 import TrustBar from "./components/TrustBar";
+
+// Titre de l'onglet : « Équipements | Sun Solution » (grâce au modèle défini dans layout.tsx)
+export const metadata: Metadata = {
+  title: "Équipements",
+  description:
+    "Modules photovoltaïques, onduleurs, batteries de stockage et variateurs certifiés, compatibles STEG. Fiches techniques et calculateurs de compatibilité.",
+};
 
 const Products = () => {
   return (

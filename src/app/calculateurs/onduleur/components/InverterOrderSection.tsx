@@ -124,7 +124,7 @@ const InverterOrderSection = ({
           <button
             type="button"
             onClick={() => modifierQuantite(1)}
-            className="w-10.5 h-10.5 rounded-full flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) hover:bg-(--forest) hover:border-forest hover:text-cream transition-colors cursor-pointer shrink-0"
+            className="w-10.5 h-10.5 rounded-full flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) transition-colors cursor-pointer shrink-0"
             aria-label="Augmenter la quantité"
           >
             <svg

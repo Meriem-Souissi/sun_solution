@@ -16,7 +16,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const [showToast, setShowToast] = useState(false);
   const [showPanelConfiguration, setShowPanelConfiguration] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const [selectedModel, setSelectedModel] = useState<string>(product.title);
+  const [selectedModel, setSelectedModel] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
 
   const badgeStyles = {
@@ -41,6 +41,10 @@ export default function ProductCard({ product }: { product: Product }) {
       (item: any) => item.id === articleId,
     );
 
+    if (!selectedModel) {
+      alert("Veuillez choisir le modèle.");
+      return;
+    }
     if (indexArticle !== -1) {
       existingCart[indexArticle].quantite += quantity;
     } else {

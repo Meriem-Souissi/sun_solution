@@ -2,7 +2,7 @@
 
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import BlueButton from "@/components/ui/BlueButton";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState } from "react";
 
 const INVERTER_POWER = [
   { name: "2 - 4 kW", value: 5 },
@@ -18,10 +18,58 @@ const BATTERY_MODELS = [
   { name: "Huawei LUNA2000 (20 kW)", power: 20 },
 ];
 
+// Vérifie si la batterie choisie est compatible avec la puissance de l'onduleur.
+// Fonction simple, hors du composant : elle reçoit tout ce dont elle a besoin en paramètres.
+function verifierCompatibilite(
+  puissanceOnduleur: string,
+  puissanceBatterie: string,
+  batterie: string,
+) {
+  if (puissanceOnduleur == "") {
+    return {
+      status: "Sélectionner la puissance de l'onduleur",
+      state: "pending", // pending, ok, bad
+    };
+  }
+  if (puissanceBatterie == "") {
+    return {
+      status: "Sélectionner la puissance de la batterie.",
+      state: "pending", // pending, ok, bad
+    };
+  }
+
+  if (
+    puissanceOnduleur === puissanceBatterie &&
+    parseFloat(puissanceOnduleur) > 0 &&
+    parseFloat(puissanceBatterie) > 0
+  ) {
+    return {
+      status: `✅ Compatible ! Une batterie de ${batterie} convient parfaitement avec votre onduleur sélectionné.`,
+      state: "ok",
+    };
+  } else {
+    return {
+      status: `❌ Incompatible. Une batterie de ${batterie} n'est pas compatible avec votre onduleur sélectionné.`,
+      state: "bad",
+    };
+  }
+}
+
+// Message affiché tant que l'utilisateur n'a pas cliqué sur « Vérifier la compatibilité »
+const RESULTAT_INITIAL = {
+  status:
+    "Choisissez les puissances puis cliquez sur « Vérifier la compatibilité »",
+  state: "pending",
+};
+
 const BatteryCompatibility = () => {
   const [inverterPower, setInverterPower] = useState<string>("");
   const [selectedBattery, setSelectedBattery] = useState<string>("");
-  const [BatteryPower, setBatteryPower] = useState<string>("");
+  const [batteryPower, setBatteryPower] = useState<string>("");
+
+  // Résultat mémorisé : il ne change qu'au clic sur le bouton
+  const [compatibilityResult, setCompatibilityResult] =
+    useState(RESULTAT_INITIAL);
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -33,40 +81,15 @@ const BatteryCompatibility = () => {
     } else {
       setBatteryPower("");
     }
+    setCompatibilityResult(RESULTAT_INITIAL); // la sélection a changé : l'ancien résultat n'est plus valable
   };
 
-  // Calcul dynamique de la compatibilité
-  const compatibilityResult = useMemo(() => {
-    if (inverterPower == "") {
-      return {
-        status: "Sélectionner la puissance de l'onduleur",
-        state: "pending", // pending, ok, bad
-      };
-    }
-    if (BatteryPower == "") {
-      return {
-        status: "Sélectionner la puissance de la batterie.",
-        state: "pending", // pending, ok, bad
-      };
-    }
-
-    if (
-      inverterPower === BatteryPower &&
-      parseFloat(inverterPower) > 0 &&
-      parseFloat(BatteryPower) > 0
-    ) {
-      console.log("ok");
-      return {
-        status: `✅ Compatible ! Une batterie de ${selectedBattery} convient parfaitement avec votre onduleur sélectionné.`,
-        state: "ok",
-      };
-    } else {
-      return {
-        status: `❌ Incompatible. Une batterie de ${selectedBattery} n'est pas compatible avec votre onduleur sélectionné.`,
-        state: "bad",
-      };
-    }
-  }, [inverterPower, selectedBattery]);
+  // Clic sur « Vérifier la compatibilité » : on calcule puis on enregistre le résultat
+  const handleVerifier = () => {
+    setCompatibilityResult(
+      verifierCompatibilite(inverterPower, batteryPower, selectedBattery),
+    );
+  };
 
   return (
     <div className="bg-(--white) border border-(--line) rounded-[22px] p-6 sm:p-11 max-w-140 mx-auto mb-7 shadow-[0_30px_60px_-34px_rgba(20,72,112,0.35)]">
@@ -92,7 +115,10 @@ const BatteryCompatibility = () => {
         <select
           id="puissanceMotopompe"
           value={inverterPower}
-          onChange={(e) => setInverterPower(e.target.value)}
+          onChange={(e) => {
+            setInverterPower(e.target.value);
+            setCompatibilityResult(RESULTAT_INITIAL); // idem : on efface l'ancien résultat
+          }}
           className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl font-sans text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
         >
           <option value="">
@@ -133,7 +159,7 @@ const BatteryCompatibility = () => {
       <BlueButton
         type="button"
         icon={<ArrowIcon />}
-        onClick={() => {}}
+        onClick={handleVerifier}
         className="mb-6.5"
       >
         Vérifier la compatibilité

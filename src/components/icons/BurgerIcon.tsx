@@ -1,7 +1,7 @@
 import React from "react";
 
 type BurgerIconProps = {
-  menuOpen: any;
+  menuOpen: Boolean;
 };
 
 const BurgerIcon = (props: BurgerIconProps) => {

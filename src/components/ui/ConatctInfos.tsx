@@ -18,7 +18,7 @@ const ConatctInfos = () => {
     },
     {
       icon: <MapsIcon />,
-      title: "3 Rue De Riadh, Mutuelleville, 1082 El Menzah, Tunisie",
+      title: "3 Rue Riadh, Mutuelleville, 1082 El Menzah, Tunis",
       info: (
         <a
           className="inline-flex items-center gap-1.5 font-semibold text-(--gold) hover:text-[#F2B15A] transition-colors"

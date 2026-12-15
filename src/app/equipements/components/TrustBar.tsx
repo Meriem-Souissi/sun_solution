@@ -1,8 +1,6 @@
-import React from "react";
-import BadgeIcon from "./../../../components/icons/BadgeIcon";
-import TeamIcon from "./../../../components/icons/TeamIcon";
-import TruckIcon from "./../../../components/icons/TruckIcon";
-import SmallCheckIcon from "./../../../components/icons/SmallCheckIcon";
+import BadgeIcon from "@/components/icons/BadgeIcon";
+import TeamIcon from "@/components/icons/TeamIcon";
+import SmallCheckIcon from "@/components/icons/SmallCheckIcon";
 
 const TrustBar = () => {
   const trustBarElts = [

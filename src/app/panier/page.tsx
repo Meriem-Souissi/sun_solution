@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 
 type CartItem = {
@@ -51,7 +51,7 @@ export default function CartPage() {
         (it: any) => it && it.nom && parseInt(it.quantite, 10) > 0,
       );
       setPanier(validItems);
-    } catch (e) {
+    } catch {
       setPanier([]);
     }
   }, []);
@@ -61,14 +61,11 @@ export default function CartPage() {
     setPanier(newPanier);
     try {
       localStorage.setItem(KEY, JSON.stringify(newPanier));
-    } catch (e) {}
+    } catch {}
 
-    // Déclencher un événement global si votre header écoute les changements du panier
+    // Prévient le compteur du header (il écoute l'événement "storage") pour qu'il se mette à jour
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("storage"));
-      if ((window as any).refreshHeaderCart) {
-        (window as any).refreshHeaderCart();
-      }
     }
   };
 
