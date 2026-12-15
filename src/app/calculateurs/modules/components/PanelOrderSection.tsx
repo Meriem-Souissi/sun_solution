@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import PanierIcon from "@/components/icons/PanierIcon";
 
-const panel_models = [{ name: "JONSOL 550 W (Demi-cellules)" }];
+const panel_models = [{ name: "JONSOL 550 W" }];
 
 const PanelOrderSection = () => {
   const [selectedModel, setSelectedModel] = useState<string>("");

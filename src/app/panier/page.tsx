@@ -135,8 +135,8 @@ export default function CartPage() {
           </h1>
           <p className="text-(--slate) text-[16.5px] mt-[16px] max-w-[56ch]">
             Vérifiez vos articles, ajustez les quantités puis validez votre
-            commande. Un conseiller vous recontacte sous 48h ouvrées pour
-            confirmer le prix, la disponibilité et la livraison.
+            demande de devis. Un conseiller vous recontacte sous 48h ouvrées
+            pour confirmer le prix, la disponibilité et la livraison.
           </p>
         </div>
       </section>

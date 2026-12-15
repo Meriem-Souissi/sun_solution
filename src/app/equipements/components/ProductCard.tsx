@@ -116,7 +116,7 @@ export default function ProductCard({ product }: { product: Product }) {
                           {product.category === "Variateurs solaires"
                             ? "HP"
                             : product.category === "Modules solaires"
-                              ? "Wc"
+                              ? "W"
                               : "kW"}
                         </button>
                       );
