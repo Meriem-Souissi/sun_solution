@@ -10,7 +10,7 @@ type EtapeAutorisationProps = {
     key: keyof FormState,
     e: ChangeEvent<HTMLInputElement>,
   ) => void;
-  supprimerFichier: (key: keyof FormState) => void;
+  supprimerFichier: (key: keyof FormState, index: number) => void;
 };
 
 // Étape 2 (autorisation) : les documents, la puissance, la surface et le site
@@ -26,23 +26,23 @@ const EtapeAutorisation = ({
       <FileInput
         required={true}
         label="Titre *"
-        file={formData.aTitreFile}
+        files={formData.aTitreFile}
         onChange={(e) => handleFileChange("aTitreFile", e)}
-        onRemove={() => supprimerFichier("aTitreFile")}
+        onRemove={(index) => supprimerFichier("aTitreFile", index)}
       />
       <FileInput
         required={true}
         label="Étude préliminaire de raccordement à la STEG *"
-        file={formData.aStegFile}
+        files={formData.aStegFile}
         onChange={(e) => handleFileChange("aStegFile", e)}
-        onRemove={() => supprimerFichier("aStegFile")}
+        onRemove={(index) => supprimerFichier("aStegFile", index)}
       />
       <FileInput
         required={true}
         label="Accord du ministère de l'Agriculture *"
-        file={formData.aAgriFile}
+        files={formData.aAgriFile}
         onChange={(e) => handleFileChange("aAgriFile", e)}
-        onRemove={() => supprimerFichier("aAgriFile")}
+        onRemove={(index) => supprimerFichier("aAgriFile", index)}
       />
 
       {/* Le projet */}

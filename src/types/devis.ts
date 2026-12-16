@@ -27,9 +27,9 @@ export type FormState = {
   aPuissance: string;
   aSurface: string;
   aSite: string;
-  aTitreFile: File | null;
-  aStegFile: File | null;
-  aAgriFile: File | null;
+  aTitreFile: File[] | null;
+  aStegFile: File[] | null;
+  aAgriFile: File[] | null;
 
   // Étape 2 - Branche Autoproduction
   tensionType: TensionType;
@@ -37,16 +37,16 @@ export type FormState = {
   pReference: string;
 
   // Sous-branche BT
-  btCompteurFile: File | null;
-  btDisjoncteurFile: File | null;
+  btCompteurFile: File[] | null;
+  btDisjoncteurFile: File[] | null;
 
   // Sous-branche MT
   mtSecteur: string;
   mtSecteurSpecified: string;
   mtConso: string;
-  mtFacturesFiles: FileList | null;
+  mtFacturesFiles: File[] | null;
   courbeCharge: CourbeChargeType;
-  mtCourbeFile: File | null;
+  mtCourbeFile: File[] | null;
   mtPuissance: string;
   mtHoraire: string;
   mtTypeSuperficie: MtTypeSuperficie;

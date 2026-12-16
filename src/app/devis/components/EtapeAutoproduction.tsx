@@ -12,8 +12,7 @@ type EtapeAutoproductionProps = {
     key: keyof FormState,
     e: ChangeEvent<HTMLInputElement>,
   ) => void;
-  supprimerFichier: (key: keyof FormState) => void;
-  supprimerFacture: (index?: number) => void;
+  supprimerFichier: (key: keyof FormState, index: number) => void;
 };
 
 // Étape 2 (autoproduction) : le site, puis la basse ou la moyenne tension
@@ -22,7 +21,6 @@ const EtapeAutoproduction = ({
   handleChange,
   handleFileChange,
   supprimerFichier,
-  supprimerFacture,
 }: EtapeAutoproductionProps) => {
   return (
     <div className="space-y-4">
@@ -74,16 +72,16 @@ const EtapeAutoproduction = ({
             <FileInput
               label="Le compteur *"
               required={true}
-              file={formData.btCompteurFile}
+              files={formData.btCompteurFile}
               onChange={(e) => handleFileChange("btCompteurFile", e)}
-              onRemove={() => supprimerFichier("btCompteurFile")}
+              onRemove={(index) => supprimerFichier("btCompteurFile", index)}
             />
             <FileInput
               label="Le disjoncteur *"
               required={true}
-              file={formData.btDisjoncteurFile}
+              files={formData.btDisjoncteurFile}
               onChange={(e) => handleFileChange("btDisjoncteurFile", e)}
-              onRemove={() => supprimerFichier("btDisjoncteurFile")}
+              onRemove={(index) => supprimerFichier("btDisjoncteurFile", index)}
             />
           </div>
         </div>
@@ -128,10 +126,9 @@ const EtapeAutoproduction = ({
           <FileInput
             label="Les 12 dernières factures *"
             required={true}
-            multiple
-            fileList={formData.mtFacturesFiles}
+            files={formData.mtFacturesFiles}
             onChange={(e) => handleFileChange("mtFacturesFiles", e)}
-            onRemove={supprimerFacture}
+            onRemove={(index) => supprimerFichier("mtFacturesFiles", index)}
           />
 
           <RadioGroup
@@ -151,9 +148,9 @@ const EtapeAutoproduction = ({
               <FileInput
                 label="La courbe de charge *"
                 required
-                file={formData.mtCourbeFile}
+                files={formData.mtCourbeFile}
                 onChange={(e) => handleFileChange("mtCourbeFile", e)}
-                onRemove={() => supprimerFichier("mtCourbeFile")}
+                onRemove={(index) => supprimerFichier("mtCourbeFile", index)}
               />
             </div>
           )}

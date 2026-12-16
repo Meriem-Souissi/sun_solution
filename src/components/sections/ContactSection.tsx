@@ -6,6 +6,7 @@ import BigCheckIcon from "../icons/BigCheckIcon";
 import BlueButton from "../ui/BlueButton";
 import ContactInfos from "../ui/ContactInfos";
 
+// Un titre et son champ : le champ est dans le label, donc les deux sont reliés
 const Field = ({
   label,
   children,
@@ -14,38 +15,27 @@ const Field = ({
   children: React.ReactNode;
 }) => {
   return (
-    <div className="mb-4.5">
-      <label className="mb-2 block text-[13px] font-semibold text-[#17242E]">
+    <label className="mb-4.5 block">
+      <span className="mb-2 block text-[13px] font-semibold text-[#17242E]">
         {label}
-      </label>
+      </span>
       {children}
-    </div>
+    </label>
   );
 };
 
-const Contact = () => {
+const ContactSection = () => {
   const [submitted, setSubmitted] = useState<boolean>(false);
 
-  const handleSubmit = () => (event: FormEvent<HTMLFormElement>) => {
+  // Le navigateur vérifie les champs (required, email) avant d'appeler handleSubmit
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const form = event.currentTarget;
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    setSubmitted(() => true);
-
-    // window.setTimeout(() => {
-    //   document
-    //     .scrollIntoView({ behavior: "smooth", block: "center" });
-    // }, 0);
+    // À faire avec le back-end : envoyer le message ici
+    setSubmitted(true);
   };
 
   const resetForm = () => {
-    setSubmitted(() => false);
+    setSubmitted(false);
   };
 
   return (
@@ -54,85 +44,78 @@ const Contact = () => {
         {/* ==================== CONTACT INFO ==================== */}
         <div className="contact-info">
           <div className="section-title">Contactez-nous</div>
-
           <ContactInfos />
         </div>
 
-        {/* ==================== CONTACT FORMS ==================== */}
-        <div className="w-full">
-          {/* ==================== DEVIS ==================== */}
-
-          <form
-            className="rounded-[20px] border border-[#E3DFD3] bg-white p-6 shadow-[0_30px_60px_-32px_rgba(30,36,32,0.25)] min-[521px]:p-10"
-            onSubmit={handleSubmit()}
-            noValidate={false}
-          >
-            {!submitted ? (
-              <>
-                <div className="grid grid-cols-1 gap-4 min-[521px]:grid-cols-2">
-                  <Field label="Nom complet *">
-                    <input
-                      name="nom"
-                      type="text"
-                      placeholder="Votre nom"
-                      required
-                      className="input-class"
-                    />
-                  </Field>
-
-                  <Field label="Téléphone *">
-                    <input
-                      name="telephone"
-                      type="tel"
-                      placeholder="+216 ..."
-                      required
-                      className="input-class"
-                    />
-                  </Field>
-                </div>
-
-                <Field label="Email *">
+        {/* ==================== CONTACT FORM ==================== */}
+        {/* Le cadre blanc contient le formulaire, ou le message de succès */}
+        <div className="w-full self-start rounded-[20px] border border-[#E3DFD3] bg-white p-6 shadow-[0_30px_60px_-32px_rgba(30,36,32,0.25)] min-[521px]:p-10">
+          {!submitted ? (
+            <form onSubmit={handleSubmit}>
+              <div className="grid grid-cols-1 gap-4 min-[521px]:grid-cols-2">
+                <Field label="Nom complet *">
                   <input
-                    name="email"
-                    type="email"
-                    placeholder="vous@exemple.com"
-                    required
-                    className="input-class"
-                  />
-                </Field>
-                <Field label="Adresse *">
-                  <input
-                    name="adresse"
+                    name="nom"
                     type="text"
-                    placeholder="Saisir votre adresse"
+                    placeholder="Votre nom"
                     required
                     className="input-class"
                   />
                 </Field>
 
-                <Field label="Votre message *">
-                  <textarea
-                    name="message"
-                    placeholder="Votre message"
-                    className="input-class min-h-24 resize-y"
+                <Field label="Téléphone *">
+                  <input
+                    name="telephone"
+                    type="tel"
+                    placeholder="+216 ..."
+                    required
+                    className="input-class"
                   />
                 </Field>
+              </div>
 
-                <BlueButton type="submit">Envoyer</BlueButton>
+              <Field label="Email *">
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="vous@exemple.com"
+                  required
+                  className="input-class"
+                />
+              </Field>
+              <Field label="Adresse *">
+                <input
+                  name="adresse"
+                  type="text"
+                  placeholder="Saisir votre adresse"
+                  required
+                  className="input-class"
+                />
+              </Field>
 
-                <p className="mt-3.5 text-center text-[12.5px] text-(--slate)">
-                  Réponse sous 48h ouvrées, sans engagement.
-                </p>
-              </>
-            ) : (
-              <SuccessMessage
-                id="success-message"
-                title="Message envoyé"
-                message="Merci, votre message a bien été reçue. Notre équipe vous recontacte sous 48h ouvrées."
-                onReset={() => resetForm()}
-              />
-            )}
-          </form>
+              <Field label="Votre message *">
+                <textarea
+                  name="message"
+                  placeholder="Votre message"
+                  required
+                  className="input-class min-h-24 resize-y"
+                />
+              </Field>
+
+              <BlueButton type="submit">Envoyer</BlueButton>
+
+              <p className="mt-3.5 text-center text-[12.5px] text-(--slate)">
+                Réponse sous 48h ouvrées, sans engagement.
+              </p>
+            </form>
+          ) : (
+            <SuccessMessage
+              id="success-message"
+              title="Message envoyé"
+              message="Merci, votre message a bien été reçu. Notre équipe vous recontacte sous 48h ouvrées."
+              onReset={resetForm}
+            />
+          )}
         </div>
       </div>
     </section>
@@ -174,4 +157,4 @@ function SuccessMessage({
   );
 }
 
-export default Contact;
+export default ContactSection;

@@ -1,69 +1,28 @@
-import React, { ChangeEvent, useRef } from "react";
+import { ChangeEvent } from "react";
+
 interface FileInputProps {
   label: string;
-  required: boolean;
-  multiple?: boolean;
-  file?: File | null;
-  fileList?: FileList | File[] | null;
+  required?: boolean;
+  files: File[] | null;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
-  onRemove?: (index?: number) => void;
+  onRemove: (index: number) => void;
 }
+
+// Champ de fichiers : on peut en choisir plusieurs et les supprimer un par un
 const FileInput = ({
   label,
   required = false,
-  multiple = false,
-  file,
-  fileList,
+  files,
   onChange,
   onRemove,
 }: FileInputProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const filesArray = files ?? [];
+  const hasFile = filesArray.length > 0;
 
-  // Convertit FileList ou File[] en un vrai tableau facile à manipuler
-  const filesArray: File[] = fileList ? Array.from(fileList) : [];
-
-  let text = "Choisir un fichier — PDF, JPG ou PNG";
-  let hasFile = false;
-
-  if (multiple && filesArray.length > 0) {
-    text =
-      filesArray.length > 1
-        ? `${filesArray.length} fichiers sélectionnés`
-        : filesArray[0].name;
-    hasFile = true;
-  } else if (!multiple && file) {
-    text = file.name;
-    hasFile = true;
-  }
-
-  // Suppression d'un fichier unique (mode simple)
-  const handleRemoveSingle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-    if (onRemove) {
-      onRemove();
-    }
-  };
-
-  // Suppression d'un fichier précis par son index (mode multiple)
-  const handleRemoveMultipleItem = (indexToRemove: number) => {
-    if (inputRef.current) {
-      // Met à jour la FileList native du navigateur pour que `required` reste valide
-      const dt = new DataTransfer();
-      filesArray.filter((f, idx) => {
-        if (idx !== indexToRemove) dt.items.add(f);
-      });
-      inputRef.current.files = dt.files;
-    }
-
-    if (onRemove) {
-      onRemove(indexToRemove);
-    }
-  };
+  // Le texte dépend du nombre de fichiers choisis
+  let text = "Choisir des fichiers — PDF, JPG, PNG";
+  if (filesArray.length === 1) text = filesArray[0].name;
+  if (filesArray.length > 1) text = `${filesArray.length} fichiers sélectionnés`;
 
   return (
     <div>
@@ -93,62 +52,41 @@ const FileInput = ({
           {text}
         </span>
 
-        {/* Bouton supprimer pour un fichier unique */}
-        {!multiple && hasFile && onRemove && (
-          <button
-            type="button"
-            onClick={handleRemoveSingle}
-            title="Supprimer le fichier"
-            className="cursor-pointer p-1 text-(--ink) hover:text-(--terracotta) transition-colors shrink-0"
-          >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        )}
         <input
-          ref={inputRef}
           type="file"
           accept=".pdf,.jpg,.jpeg,.png"
           required={required}
-          multiple={multiple}
+          multiple
           onChange={onChange}
           className="hidden"
         />
       </label>
-      {/* Liste des fichiers en mode multiple avec suppression individuelle */}
-      {multiple && filesArray.length > 0 && (
-        <ul className="mt-2 space-y-1.5 flex gap-2 flex-wrap">
+
+      {/* La liste des fichiers, avec un bouton pour supprimer chacun */}
+      {hasFile && (
+        <ul className="mt-2 flex flex-wrap gap-2">
           {filesArray.map((item, index) => (
             <li
               key={`${item.name}-${index}`}
               className="max-w-40 flex items-center justify-between gap-2 text-xs bg-(--cream) border border-(--line) rounded-md px-3 py-1.5"
             >
               <span className="truncate text-(--ink)">{item.name}</span>
-              {onRemove && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveMultipleItem(index)}
-                  title="Supprimer ce fichier"
-                  className="cursor-pointer text-(--ink) hover:text-(--terracotta) transition-colors shrink-0 p-0.5"
+              <button
+                type="button"
+                onClick={() => onRemove(index)}
+                title="Supprimer ce fichier"
+                className="cursor-pointer text-(--ink) hover:text-(--terracotta) transition-colors shrink-0 p-0.5"
+              >
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
                 >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M18 6L6 18M6 6l12 12" />
-                  </svg>
-                </button>
-              )}
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
             </li>
           ))}
         </ul>

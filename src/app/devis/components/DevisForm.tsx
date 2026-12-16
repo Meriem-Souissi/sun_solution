@@ -41,53 +41,31 @@ const DevisForm = () => {
     });
   };
 
-  // Modificateurs de fichiers
+  // Ajoute les fichiers choisis à ceux déjà présents
   const handleFileChange = (
     key: keyof FormState,
     e: ChangeEvent<HTMLInputElement>,
   ) => {
-    if (e.target.files) {
-      if (e.target.multiple) {
-        const dt = new DataTransfer();
-        // 1. Conserver les fichiers déjà présents
-        const existingFiles = formData[key] as FileList | null;
-        if (existingFiles) {
-          Array.from(existingFiles).forEach((f) => dt.items.add(f));
-        }
-        // 2. Ajouter les nouveaux fichiers sélectionnés
-        Array.from(e.target.files).forEach((f) => dt.items.add(f));
+    const nouveaux = Array.from(e.target.files ?? []);
+    if (nouveaux.length === 0) return;
 
-        setFormData((prev) => ({ ...prev, [key]: dt.files }));
-      } else {
-        setFormData((prev) => ({
-          ...prev,
-          [key]: e.target.files?.[0] || null,
-        }));
-      }
-    }
-  };
-
-  // Supprime un fichier du formulaire
-  const supprimerFichier = (key: keyof FormState) => {
-    setFormData((prev) => ({ ...prev, [key]: null }));
-  };
-
-  // Supprime une seule facture de la liste
-  const supprimerFacture = (indexASupprimer?: number) => {
     setFormData((prev) => {
-      if (!prev.mtFacturesFiles) return prev;
+      const existants = (prev[key] as File[] | null) ?? [];
+      return { ...prev, [key]: [...existants, ...nouveaux] };
+    });
 
-      // On garde toutes les factures, sauf celle à supprimer
-      const dt = new DataTransfer();
-      Array.from(prev.mtFacturesFiles).forEach((file, index) => {
-        if (index !== indexASupprimer) dt.items.add(file);
-      });
+    // On vide le champ pour pouvoir choisir à nouveau un fichier supprimé
+    e.target.value = "";
+  };
+
+  // Supprime un seul fichier de la liste
+  const supprimerFichier = (key: keyof FormState, indexASupprimer: number) => {
+    setFormData((prev) => {
+      const existants = (prev[key] as File[] | null) ?? [];
+      const restants = existants.filter((_, i) => i !== indexASupprimer);
 
       // Si la liste est vide, on remet null pour la validation
-      return {
-        ...prev,
-        mtFacturesFiles: dt.files.length > 0 ? dt.files : null,
-      };
+      return { ...prev, [key]: restants.length > 0 ? restants : null };
     });
   };
 
@@ -176,7 +154,6 @@ const DevisForm = () => {
                     handleChange={handleChange}
                     handleFileChange={handleFileChange}
                     supprimerFichier={supprimerFichier}
-                    supprimerFacture={supprimerFacture}
                   />
                 )}
 
