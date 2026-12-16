@@ -126,7 +126,7 @@ export default function CartPage() {
   if (!isClient) return null; // Évite les erreurs d'hydratation SSR sur le localStorage
 
   return (
-    <main>
+    <div>
       <section className="pt-27 pb-9">
         <div className="mx-auto px-[32px] max-[520px]:px-[20px] max-w-[760px]">
           <div className="section-title">Panier</div>
@@ -604,6 +604,6 @@ export default function CartPage() {
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

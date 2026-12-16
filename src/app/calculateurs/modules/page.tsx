@@ -3,10 +3,10 @@ import PanelOrderSection from "./components/PanelOrderSection";
 
 const SolarCalculator = () => {
   return (
-    <main className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">
+    <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">
       <PanelCompatibility />
       <PanelOrderSection />
-    </main>
+    </div>
   );
 };
 export default SolarCalculator;

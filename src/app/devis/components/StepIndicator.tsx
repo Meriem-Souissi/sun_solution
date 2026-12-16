@@ -21,7 +21,7 @@ const StepIndicator = ({ step }: StepIndicatorProps) => {
           <Fragment key={titre}>
             {/* Une ligne avant chaque étape, sauf la première */}
             {numero > 1 && (
-              <div className="flex-1 max-w-11.5 h-px bg-(--line)"></div>
+              <div className="flex-1 max-[460px]:min-w-3 max-w-11.5 h-px bg-(--line)"></div>
             )}
 
             <div
@@ -37,7 +37,10 @@ const StepIndicator = ({ step }: StepIndicatorProps) => {
               >
                 {numero}
               </b>
-              {titre}
+              {/* Sous 460px, seul le titre de l'étape actuelle est visible */}
+              <span className={step === numero ? "" : "max-[460px]:sr-only"}>
+                {titre}
+              </span>
             </div>
           </Fragment>
         );

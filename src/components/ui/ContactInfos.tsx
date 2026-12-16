@@ -4,7 +4,7 @@ import MapsIcon from "../icons/MapsIcon";
 import PhoneIcon from "../icons/PhoneIcon";
 import ArrowTiltedIcon from "../icons/ArrowTiltedIcon";
 
-const ConatctInfos = () => {
+const ContactInfos = () => {
   const infosArray = [
     {
       icon: <MailIcon />,
@@ -49,4 +49,4 @@ const ConatctInfos = () => {
   );
 };
 
-export default ConatctInfos;
+export default ContactInfos;

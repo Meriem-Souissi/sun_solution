@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const Products = () => {
   return (
-    <main className="bg-(--cream) min-h-screen text-(--ink)">
+    <div className="bg-(--cream) min-h-screen text-(--ink)">
       {/* SECTION NOS ÉQUIPEMENTS */}
       <section className="py-20 bg-(--cream)">
         {/* HERO SECTION */}
@@ -47,7 +47,7 @@ const Products = () => {
 
       {/* TRUST STRIP SECTION */}
       <TrustBar />
-    </main>
+    </div>
   );
 };
 export default Products;

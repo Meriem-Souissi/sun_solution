@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 
 import BigCheckIcon from "../icons/BigCheckIcon";
 import BlueButton from "../ui/BlueButton";
-import ConatctInfos from "../ui/ConatctInfos";
+import ContactInfos from "../ui/ContactInfos";
 
 const Field = ({
   label,
@@ -55,7 +55,7 @@ const Contact = () => {
         <div className="contact-info">
           <div className="section-title">Contactez-nous</div>
 
-          <ConatctInfos />
+          <ContactInfos />
         </div>
 
         {/* ==================== CONTACT FORMS ==================== */}

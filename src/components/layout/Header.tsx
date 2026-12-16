@@ -36,7 +36,8 @@ export default function Navbar() {
               className="object-contain"
             />
           </div>
-          <span className="font-serif font-medium text-lg text-ink leading-tight">
+          {/* Texte caché sous 500px, pour laisser la place au menu */}
+          <span className="hidden min-[500px]:block font-serif font-medium text-lg text-ink leading-tight">
             <i className="block not-italic font-sans font-medium text-[10.5px] text-slateCustom tracking-wider mt-0.5">
               Votre satisfaction est notre engagement
             </i>
@@ -55,34 +56,40 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <Link
-          href="/panier"
-          className="cart-link"
-          aria-current="page"
-          id="cartLink"
-          aria-label={
-            hasItems
-              ? `Voir le panier (${count} article${count > 1 ? "s" : ""})`
-              : "Voir le panier"
-          }
-        >
-          <PanierIcon />
-          <span
-            className="absolute -top-1.5 -right-1.5 min-w-4.75 h-4.75 rounded-full p-[0_5px] bg-(--gold) text-(--ink) text-xs font-bold leading-4.75 text-center"
-            id="cartItemCount"
+
+        {/* Panier et menu côte à côte à droite (md:contents : sans effet sur ordinateur) */}
+        <div className="flex items-center gap-4 md:contents">
+          <Link
+            href="/panier"
+            className="cart-link"
+            aria-current="page"
+            id="cartLink"
+            aria-label={
+              hasItems
+                ? `Voir le panier (${count} article${count > 1 ? "s" : ""})`
+                : "Voir le panier"
+            }
           >
-            {displayCount}
-          </span>
-        </Link>
-        <Link href="/devis" className="hidden md:block">
-          <BlueButton icon={<ArrowIcon />}>Demander une étude</BlueButton>
-        </Link>
-        <button
-          className="flex items-center justify-center cursor-pointer w-10.5 h-10.5 bg-(--white) border border-(--line) rounded-full md:hidden "
-          onClick={() => isMenuOpen(!menuOpen)}
-        >
-          <BurgerIcon menuOpen={menuOpen} />
-        </button>
+            <PanierIcon />
+            <span
+              className="absolute -top-1.5 -right-1.5 min-w-4.75 h-4.75 rounded-full p-[0_5px] bg-(--gold) text-(--ink) text-xs font-bold leading-4.75 text-center"
+              id="cartItemCount"
+            >
+              {displayCount}
+            </span>
+          </Link>
+          <Link href="/devis" className="hidden md:block">
+            <BlueButton icon={<ArrowIcon />}>Demander une étude</BlueButton>
+          </Link>
+          <button
+            className="flex items-center justify-center shrink-0 cursor-pointer w-10.5 h-10.5 bg-(--white) border border-(--line) rounded-full md:hidden"
+            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={menuOpen}
+            onClick={() => isMenuOpen(!menuOpen)}
+          >
+            <BurgerIcon menuOpen={menuOpen} />
+          </button>
+        </div>
       </div>
       {menuOpen && (
         <div className="bg-(--cream) border-t border-(--line) max-h-130">

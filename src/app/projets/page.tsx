@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const ProjectPage = () => {
   return (
-    <main className="min-h-screen bg-(--cream) text-(--ink)">
+    <div className="min-h-screen bg-(--cream) text-(--ink)">
       <section className="py-20 bg-(--cream)">
         <section className="pt-7 pb-9">
           <div className="mx-auto px-8 max-w-180">
@@ -35,7 +35,7 @@ const ProjectPage = () => {
           </div>
         </section>
       </section>
-    </main>
+    </div>
   );
 };
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ConatctInfos from "@/components/ui/ConatctInfos";
+import ContactInfos from "@/components/ui/ContactInfos";
 import DevisForm from "./components/DevisForm";
 
 // Titre de l'onglet : « Demander une étude | Sun Solution » (grâce au modèle défini dans layout.tsx)
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const Devis = () => {
   return (
-    <main className="min-h-screen bg-(--cream) text-(--ink)">
+    <div className="min-h-screen bg-(--cream) text-(--ink)">
       {/* PAGE HERO */}
       <section className="pt-16 pb-9">
         <div className="max-w-180 mx-auto px-8">
@@ -41,7 +41,7 @@ const Devis = () => {
             </p>
 
             <div className="space-y-4">
-              <ConatctInfos />
+              <ContactInfos />
             </div>
           </div>
 
@@ -49,7 +49,7 @@ const Devis = () => {
           <DevisForm />
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

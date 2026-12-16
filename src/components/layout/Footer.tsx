@@ -1,6 +1,7 @@
 import Image from "next/image";
 import logo from "./../../../public/images/logo.png";
 import Link from "next/link";
+import FacebookIcon from "../icons/FacebookIcon";
 
 const Footer = () => {
   const navLinks = [
@@ -32,6 +33,17 @@ const Footer = () => {
                 EPC Fournisseur photovoltaïque certifié — études, installation
                 et maintenance pour particuliers et entreprises.
               </p>
+
+              {/* Page Facebook (s'ouvre dans un nouvel onglet) */}
+              <a
+                href="https://www.facebook.com/profile.php?id=61590156281043"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 self-start text-[14.5px] text-[#B7C4B9] hover:text-(--cream) transition-colors"
+              >
+                <FacebookIcon />
+                Suivez-nous sur Facebook
+              </a>
             </div>
 
             {/* Navigation Column */}
