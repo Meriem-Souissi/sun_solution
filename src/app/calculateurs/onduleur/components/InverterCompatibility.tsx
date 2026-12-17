@@ -27,21 +27,21 @@ function verifierCompatibilite(puissancePv: string, puissanceOnduleur: string) {
   if (ratio >= minLimit && ratio <= maxLimit) {
     return {
       ratio: ratioFormatted,
-      status: "Onduleur compatible",
+      status: "✅ Onduleur compatible",
       state: "ok",
     };
   } else if (ratio < minLimit) {
     return {
       ratio: ratioFormatted,
       status:
-        "Onduleur non compatible (le rapport de puissance trop bas < 0.9)",
+        "❌ Onduleur non compatible (le rapport de puissance trop bas < 0.9)",
       state: "bad",
     };
   } else {
     return {
       ratio: ratioFormatted,
       status:
-        "Onduleur non compatible (le rapport de puissance trop haut > 1.3)",
+        "❌ Onduleur non compatible (le rapport de puissance trop haut > 1.3)",
       state: "bad",
     };
   }
@@ -180,11 +180,11 @@ const InverterCompatibility = ({
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 py-4.5">
           <span className="text-[14px] text-(--slate-custom)">Statut :</span>
           <span
-            className={`text-right font-semibold text-[15px] ml-auto leading-relaxed ${
+            className={`font-semibold text-[15px] ml-auto leading-relaxed ${
               compatibilityResult.state === "ok"
-                ? "text-ok before:content-['✓\\00a0']"
+                ? "text-ok"
                 : compatibilityResult.state === "bad"
-                  ? "text-(--terracotta) before:content-['✕\\00a0'] before:bg-(--terracotta) before:w-5 before:h-5"
+                  ? "text-(--terracotta)"
                   : "text-(--slate-custom) font-medium"
             }`}
           >
