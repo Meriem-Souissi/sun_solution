@@ -155,7 +155,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={handleClearCart}
-                      className={`bg-transparent border-none cursor-pointer p-[4px_0] font-sans text-[13.5px] font-semibold underline underline-offset-[3px] transition-colors duration-150 ${
+                      className={`bg-transparent border-none cursor-pointer p-[4px_0] text-[13.5px] font-semibold underline underline-offset-[3px] transition-colors duration-150 ${
                         isArmed
                           ? "text-(--terracotta)"
                           : "text-(--slate) hover:text-(--terracotta)"
@@ -281,7 +281,7 @@ export default function CartPage() {
 
                 <Link
                   href="/equipements"
-                  className="inline-flex items-center gap-[8px] my-[22px] mb-[18px] font-sans text-[14px] font-semibold text-(--forest) group"
+                  className="inline-flex items-center gap-[8px] my-[22px] mb-[18px] text-[14px] font-semibold text-(--forest) group"
                 >
                   <svg
                     className="w-[15px] h-[15px] transition-transform duration-200 group-hover:-translate-x-[3px]"
@@ -345,7 +345,7 @@ export default function CartPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, nom: e.target.value })
                       }
-                      className="w-full p-[13px_16px] border border-(--line) rounded-[12px] font-sans text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                      className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
                     />
                   </div>
 
@@ -370,7 +370,7 @@ export default function CartPage() {
                             telephone: e.target.value,
                           })
                         }
-                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] font-sans text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
                       />
                     </div>
                     <div>
@@ -390,7 +390,7 @@ export default function CartPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, email: e.target.value })
                         }
-                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] font-sans text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
                       />
                     </div>
                   </div>
@@ -451,7 +451,7 @@ export default function CartPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, adresse: e.target.value })
                         }
-                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] font-sans text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
                       />
                     </div>
                   )}
@@ -470,7 +470,7 @@ export default function CartPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, message: e.target.value })
                       }
-                      className="w-full p-[13px_16px] border border-(--line) rounded-[12px] font-sans text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all resize-vertical min-h-[80px]"
+                      className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all resize-vertical min-h-[80px]"
                     />
                   </div>
 
@@ -523,7 +523,7 @@ export default function CartPage() {
               </p>
               <Link
                 href="/equipements"
-                className="inline-flex items-center justify-center gap-[10px] bg-(--forest) text-(--cream) p-[16px_28px] rounded-full border-none font-bold text-[15px] font-sans cursor-pointer shadow-[0_14px_28px_-12px_rgba(20,72,112,0.5)] hover:bg-(--forest-deep) hover:-translate-y-[2px] transition-all group"
+                className="inline-flex items-center justify-center gap-[10px] bg-(--forest) text-(--cream) p-[16px_28px] rounded-full border-none font-bold text-[15px] cursor-pointer shadow-[0_14px_28px_-12px_rgba(20,72,112,0.5)] hover:bg-(--forest-deep) hover:-translate-y-[2px] transition-all group"
               >
                 <span>Découvrir nos équipements</span>
                 <svg
@@ -585,7 +585,7 @@ export default function CartPage() {
 
               <Link
                 href="/equipements"
-                className="inline-flex items-center justify-center gap-[10px] bg-(--forest) text-(--cream) p-[16px_28px] rounded-full border-none font-bold text-[15px] font-sans cursor-pointer shadow-[0_14px_28px_-12px_rgba(20,72,112,0.5)] hover:bg-(--forest-deep) hover:-translate-y-[2px] transition-all group"
+                className="inline-flex items-center justify-center gap-[10px] bg-(--forest) text-(--cream) p-[16px_28px] rounded-full border-none font-bold text-[15px] cursor-pointer shadow-[0_14px_28px_-12px_rgba(20,72,112,0.5)] hover:bg-(--forest-deep) hover:-translate-y-[2px] transition-all group"
               >
                 <span>Retour à la boutique</span>
                 <svg

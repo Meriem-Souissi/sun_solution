@@ -15,9 +15,9 @@ const Devis = () => {
       {/* PAGE HERO */}
       <section className="pt-16 pb-9">
         <div className="max-w-180 mx-auto px-8">
-          <div className="section-title">Etude sans engagement</div>
+          <div className="section-title">Étude sans engagement</div>
           <h1 className="text-(--ink) font-serif text-3xl sm:text-4xl md:text-5xl font-medium leading-tight">
-            Passez à l'Energie Solaire en Toute Sérénité
+            Passez à l'Énergie Solaire en Toute Sérénité
           </h1>
           <p className="text-(--slate) text-base sm:text-lg mt-4 max-w-[54ch]">
             Obtenez une analyse personnalisée et découvrez instantanément vos

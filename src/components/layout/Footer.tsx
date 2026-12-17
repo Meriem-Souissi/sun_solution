@@ -7,7 +7,7 @@ const Footer = () => {
   const navLinks = [
     { name: "Accueil", href: "/" },
     { name: "Projets", href: "/projets" },
-    { name: "Equipements", href: "/equipements" },
+    { name: "Équipements", href: "/equipements" },
     { name: "Contactez-nous", href: "/#contact" },
   ];
 

@@ -30,7 +30,7 @@ const HeroSection = () => {
               photovoltaïque. Nous accompagnons particuliers et professionnels
               avec des solutions solaires performantes, fiables et durables,
               adaptées à leurs besoins. Ensemble, faisons le choix d’une énergie
-              plus propre et durable!
+              plus propre et durable&nbsp;!
             </p>
             <div className="flex gap-4 mt-9 flex-wrap">
               <Link href="/devis">

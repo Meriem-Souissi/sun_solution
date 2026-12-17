@@ -4,13 +4,13 @@ const ServicesSection = () => {
   const servicesTab = [
     {
       index: "01",
-      title: "Etude technique",
+      title: "Étude technique",
       text: "Analyse de votre toiture et de votre consommation pour un dimensionnement rentable, sans surdimensionnement.",
     },
     {
       index: "02",
       title: "Fourniture",
-      text: "Assurer la fourniture des equipements necessaires à installation photovoltaïque: modules solaires, onduleurs, coffrets DC/AC, câblage et accessoires.",
+      text: "Fourniture des équipements nécessaires à l'installation photovoltaïque : modules solaires, onduleurs, coffrets DC/AC, câblage et accessoires.",
     },
     {
       index: "03",
@@ -19,7 +19,7 @@ const ServicesSection = () => {
     },
     {
       index: "04",
-      title: "Maintenance et sevice aprés vente",
+      title: "Maintenance et service après-vente",
       text: "Entretien préventif, nettoyage, contrôle des rendements et intervention rapide en cas d'anomalie.",
     },
   ];

@@ -134,7 +134,7 @@ const InverterCompatibility = ({
           id="typeOnduleur"
           value={selectedInverter}
           onChange={handleSelectChange}
-          className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl font-sans text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
+          className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
         >
           <option value="">Sélectionnez un modèle</option>
           {inverter_models.map((model, idx) => (

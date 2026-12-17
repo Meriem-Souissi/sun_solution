@@ -125,7 +125,7 @@ const NewsSection = () => {
       <div className="max-w-290 mx-auto px-8">
         <div className="flex justify-between items-end gap-8 mb-10 flex-wrap">
           <div>
-            <div className="section-title">Notre nouveautés</div>
+            <div className="section-title">Nos nouveautés</div>
             <h2 className="font-serif text-3xl md:text-4xl font-medium max-w-md">
               À la Une chez Sun Solution
             </h2>
@@ -140,7 +140,7 @@ const NewsSection = () => {
               type="button"
               onClick={() => scrollByStep(-1)}
               className="cursor-pointer w-11.5 h-11.5 rounded-full border border-line bg-white text-ink flex items-center justify-center hover:bg-forest hover:text-cream hover:border-forest transition-colors"
-              aria-label="Projet précédent"
+              aria-label="Nouveauté précédente"
             >
               <svg
                 className="w-4 h-4"
@@ -156,7 +156,7 @@ const NewsSection = () => {
               type="button"
               onClick={() => scrollByStep(1)}
               className="cursor-pointer w-11.5 h-11.5 rounded-full border border-line bg-white text-ink flex items-center justify-center hover:bg-forest hover:text-cream hover:border-forest transition-colors"
-              aria-label="Projet suivant"
+              aria-label="Nouveauté suivante"
             >
               <svg
                 className="w-4 h-4"

@@ -17,7 +17,7 @@ const ProcedureSection = () => {
     {
       step: "03",
       title: "Démarches admin.",
-      text: "Prise en charge les autorisations et les démarches de raccordement auprès des organismes concernés. ",
+      text: "Prise en charge des autorisations et des démarches de raccordement auprès des organismes concernés.",
       meta: "Pris en charge",
     },
     {
@@ -34,8 +34,8 @@ const ProcedureSection = () => {
     },
     {
       step: "06",
-      title: "Service aprés vente",
-      text: "Un suivi et une maintenance pour une performance durable",
+      title: "Service après-vente",
+      text: "Un suivi et une maintenance pour une performance durable.",
       meta: "Suivi continu",
     },
   ];

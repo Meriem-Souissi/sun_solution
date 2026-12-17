@@ -13,7 +13,7 @@ import PanierIcon from "../icons/PanierIcon";
 const navLinks = [
   { name: "Accueil", href: "/" },
   { name: "Projets", href: "/projets" },
-  { name: "Equipements", href: "/equipements" },
+  { name: "Équipements", href: "/equipements" },
   { name: "Contactez-nous", href: "/#contact" },
 ];
 
@@ -25,7 +25,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-(--cream) backdrop-blur-md border-b border-(--line)">
-      <div className="flex items-center justify-between py-3.5 px-8 max-w-290 mx-auto gap-6">
+      <div className="flex items-center justify-between py-3.5 px-8 max-w-290 mx-auto gap-4">
         {/* Logo & Titre */}
         <Link href="/#accueil" className="flex items-center gap-3 shrink-0">
           <div className="relative w-14 h-14">
@@ -36,21 +36,21 @@ export default function Navbar() {
               className="object-contain"
             />
           </div>
-          {/* Texte caché sous 500px, pour laisser la place au menu */}
-          <span className="hidden min-[500px]:block font-serif font-medium text-lg text-ink leading-tight">
-            <i className="block not-italic font-sans font-medium text-[10.5px] text-slateCustom tracking-wider mt-0.5">
+          {/* Slogan : caché sous 500px, sur 2 lignes entre 960 et 1100px */}
+          <span className="hidden min-[500px]:block font-medium text-lg text-ink leading-tight">
+            <i className="block not-italic font-medium text-[10.5px] text-slateCustom tracking-wider mt-0.5 md:max-[1100px]:max-w-30">
               Votre satisfaction est notre engagement
             </i>
           </span>
         </Link>
 
-        {/* Menu central arrondi */}
+        {/* Menu central arrondi (liens plus serrés entre 960 et 1100px) */}
         <nav className="hidden md:flex items-center gap-0.5 bg-(--white) border border-(--line) rounded-full p-1.5 shadow-sm">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className="text-sm font-medium text-(--slate-custom) px-4 py-2 rounded-full hover:text-(--ink) hover:bg-(--sage) transition-colors"
+              className="text-sm font-medium text-(--slate-custom) px-4 md:max-[1100px]:px-2.75 py-2 rounded-full hover:text-(--ink) hover:bg-(--sage) transition-colors"
             >
               {link.name}
             </Link>
