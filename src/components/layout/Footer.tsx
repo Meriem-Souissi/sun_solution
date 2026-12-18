@@ -19,13 +19,14 @@ const Footer = () => {
           <div className="grid grid-cols-1 items-center lg:grid-cols-[1.2fr_0.8fr] gap-9 lg:gap-16 pb-6 border-b border-(--cream)/12">
             {/* Brand & Info */}
             <div className="flex flex-col">
-              <div className="mb-4.5">
+              {/* Logo sur un cadre crème : il est bleu marine, donc invisible sur le fond du footer */}
+              <div className="mb-4.5 self-start rounded-xl bg-(--cream) px-3 py-2">
                 <Image
                   src={logo}
                   alt="Sun Solution"
                   width={180}
                   height={44}
-                  className="h-11 w-auto"
+                  className="h-16 w-auto"
                   priority
                 />
               </div>

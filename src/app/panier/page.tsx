@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { CartItem } from "@/types/panier";
+import { enregistrerPanier } from "@/lib/panier";
+import { usePanier } from "@/hooks/usePanier";
 
 type OrderFormState = {
   nom: string;
@@ -13,12 +15,11 @@ type OrderFormState = {
   message: string;
 };
 
-const KEY = "panierSolaire";
 const MAX_QTY = 10000;
 
 export default function CartPage() {
-  const [panier, setPanier] = useState<CartItem[]>([]);
-  const [isClient, setIsClient] = useState<boolean>(false);
+  const panierLu = usePanier(); // null tant que le panier n'est pas encore lu
+  const panier = panierLu ?? [];
   const [orderDone, setOrderDone] = useState<{
     client: OrderFormState;
     articles: CartItem[];
@@ -37,33 +38,6 @@ export default function CartPage() {
     message: "",
   });
 
-  // Charger le panier depuis le localStorage au montage
-  useEffect(() => {
-    setIsClient(true);
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-      const validItems = saved.filter(
-        (it: CartItem) => it && it.nom && it.quantite > 0,
-      );
-      setPanier(validItems);
-    } catch {
-      setPanier([]);
-    }
-  }, []);
-
-  // Sauvegarder le panier et synchroniser le header
-  const updateCart = (newPanier: CartItem[]) => {
-    setPanier(newPanier);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(newPanier));
-    } catch {}
-
-    // Prévient le compteur du header (il écoute l'événement "storage") pour qu'il se mette à jour
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("storage"));
-    }
-  };
-
   const handleQuantityChange = (id: string | number, delta: number) => {
     const updated = panier.map((item) => {
       if (String(item.id) === String(id)) {
@@ -72,12 +46,12 @@ export default function CartPage() {
       }
       return item;
     });
-    updateCart(updated);
+    enregistrerPanier(updated);
   };
 
   const handleRemove = (id: string | number) => {
     const updated = panier.filter((item) => String(item.id) !== String(id));
-    updateCart(updated);
+    enregistrerPanier(updated);
   };
 
   const handleClearCart = () => {
@@ -87,7 +61,7 @@ export default function CartPage() {
       return;
     }
     setIsArmed(false);
-    updateCart([]);
+    enregistrerPanier([]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -111,14 +85,14 @@ export default function CartPage() {
 
     // -> Point d'ancrage : Vous pouvez envoyer orderData à votre API ici (ex: fetch('/api/commander', ...))
     setOrderDone(orderData);
-    updateCart([]);
+    enregistrerPanier([]);
   };
 
   const isPanel = (nom: string) => /module|jonsol/i.test(nom);
 
   const totalArticles = panier.reduce((sum, it) => sum + it.quantite, 0);
 
-  if (!isClient) return null; // Évite les erreurs d'hydratation SSR sur le localStorage
+  if (panierLu === null) return null; // Panier pas encore lu (affichage sur le serveur)
 
   return (
     <div>

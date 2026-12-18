@@ -17,10 +17,10 @@ const HeroSection = () => {
         <div className="max-w-290 mx-auto px-8 grid grid-cols-1 lg:grid-cols-[1fr_0.92fr] gap-16 items-center">
           <div>
             <div className="section-title">
-              EPC fournisseur d'équipement photovoltaïque
+              EPC fournisseur d&apos;équipement photovoltaïque
             </div>
             <h1 className="font-serif text-4xl lg:text-6xl font-medium text-(--ink) leading-tight">
-              L'énergie solaire,{" "}
+              L&apos;énergie solaire,{" "}
               <em className="italic text-(--forest) font-serif">
                 pensée simplement.
               </em>
@@ -93,9 +93,9 @@ const HeroSection = () => {
               un catalogue générique.
             </p>
             <p className="text-slateCustom text-base max-w-xl">
-              Nos équipes gèrent l'étude technique, les démarches
-              administratives, l'installation et le suivi de production — pour
-              que l'énergie solaire reste simple de bout en bout.
+              Nos équipes gèrent l&apos;étude technique, les démarches
+              administratives, l&apos;installation et le suivi de production —
+              pour que l&apos;énergie solaire reste simple de bout en bout.
             </p>
             <div className="flex gap-9 mt-8 flex-wrap">
               {[

@@ -1,6 +1,12 @@
 import { CartItem } from "@/types/panier";
 
-const KEY = "panierSolaire";
+export const KEY = "panierSolaire";
+
+// Enregistre le panier, puis prévient les composants qui l'affichent
+export function enregistrerPanier(panier: CartItem[]) {
+  localStorage.setItem(KEY, JSON.stringify(panier));
+  window.dispatchEvent(new CustomEvent("cartUpdated"));
+}
 
 // Ajoute un modèle au panier (enregistré dans le localStorage)
 export function ajouterAuPanier(modele: string, quantite: number) {
@@ -14,7 +20,5 @@ export function ajouterAuPanier(modele: string, quantite: number) {
     panier.push({ id: modele, nom: modele, quantite });
   }
 
-  localStorage.setItem(KEY, JSON.stringify(panier));
-  // Prévient le compteur du header
-  window.dispatchEvent(new CustomEvent("cartUpdated"));
+  enregistrerPanier(panier);
 }

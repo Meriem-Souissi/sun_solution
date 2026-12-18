@@ -30,7 +30,7 @@ const ServicesSection = () => {
           <div className="section-title">Nos services</div>
           <div className="flex justify-between items-end gap-10 mb-16 flex-wrap">
             <h2 className="font-serif text-3xl md:text-4xl font-medium max-w-xs">
-              Tout ce qu'il faut, du toit au compteur
+              Tout ce qu&apos;il faut, du toit au compteur
             </h2>
             <p className="text-slateCustom text-base max-w-sm">
               Quatre expertises complémentaires, mobilisées selon les besoins de

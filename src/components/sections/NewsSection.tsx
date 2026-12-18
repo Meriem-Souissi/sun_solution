@@ -130,9 +130,9 @@ const NewsSection = () => {
               À la Une chez Sun Solution
             </h2>
             <p className="text-slateCustom text-base max-w-xl mt-2.5">
-              Découvrez l'actualité de notre entreprise : lancements de matériel
-              solaire haute performance, offres d'accompagnement STEG et
-              nouvelles solutions de stockage.
+              Découvrez l&apos;actualité de notre entreprise : lancements de
+              matériel solaire haute performance, offres d&apos;accompagnement
+              STEG et nouvelles solutions de stockage.
             </p>
           </div>
           <div className="flex gap-2.5 shrink-0">

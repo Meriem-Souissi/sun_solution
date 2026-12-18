@@ -50,7 +50,7 @@ const ProcedureSection = () => {
             </h2>
             <p className="text-[#C7D2C9] mt-4 text-base">
               Un déroulé encadré en six étapes, avec un point de suivi à chacune
-              d'elles.
+              d&apos;elles.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-7">

@@ -7,13 +7,6 @@ export const metadata: Metadata = {
   title: "Page introuvable",
 };
 
-// Quelques pages utiles pour continuer la visite
-const liens = [
-  { name: "Nos projets", href: "/projets" },
-  { name: "Nos équipements", href: "/equipements" },
-  { name: "Nous contacter", href: "/#contact" },
-];
-
 // Page affichée quand l'adresse n'existe pas (erreur 404)
 export default function NotFound() {
   return (
@@ -50,19 +43,6 @@ export default function NotFound() {
             Demander une étude
           </Link>
         </div>
-
-        {/* Liens vers les autres pages */}
-        {/* <nav className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-(--line) pt-7 text-sm">
-          {liens.map((lien) => (
-            <Link
-              key={lien.href}
-              href={lien.href}
-              className="font-medium text-(--forest) hover:text-(--gold-deep) transition-colors"
-            >
-              {lien.name}
-            </Link>
-          ))}
-        </nav> */}
       </div>
     </section>
   );

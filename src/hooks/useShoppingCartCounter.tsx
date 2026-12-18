@@ -1,45 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { usePanier } from "./usePanier";
 
-const KEY = "panierSolaire";
-
+// Nombre total d'articles, affiché sur l'icône du panier dans le header
 export const useShoopingCartCount = () => {
-  const [shoopingCartCount, setShoopingCartCount] = useState<number>(0);
-
-  useEffect(() => {
-    // Fonction pour calculer le nombre total d'articles
-    const calculateCount = () => {
-      try {
-        const storedCart = localStorage.getItem(KEY);
-        if (!storedCart) return 0;
-        const parsed = JSON.parse(storedCart);
-        if (!Array.isArray(parsed)) return 0;
-
-        return parsed.reduce((sum, item) => {
-          return sum + (parseInt(item.quantite, 10) || 0);
-        }, 0);
-      } catch {
-        return 0;
-      }
-    };
-
-    // Initialisation au montage
-    setShoopingCartCount(calculateCount());
-
-    // Écouteur pour les changements dans le localStorage (autres onglets ou actions de la page)
-    const handleStorageChange = () => {
-      setShoopingCartCount(calculateCount());
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("cartUpdated", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("cartUpdated", handleStorageChange);
-    };
-  }, []);
-
-  return shoopingCartCount;
+  const panier = usePanier() ?? [];
+  return panier.reduce((total, item) => total + item.quantite, 0);
 };

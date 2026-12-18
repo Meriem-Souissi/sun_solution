@@ -110,7 +110,7 @@ const BatteryCompatibility = () => {
           htmlFor="puissanceMotopompe"
           className="block text-xs font-semibold text-(--ink) mb-2.5"
         >
-          Puissance de l'onduleur (kW)
+          Puissance de l&apos;onduleur (kW)
         </label>
         <select
           id="puissanceMotopompe"
@@ -122,7 +122,7 @@ const BatteryCompatibility = () => {
           className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
         >
           <option value="">
-            Sélectionnez la puissance de l'onduleur (Onduleur hybride)
+            Sélectionnez la puissance de l&apos;onduleur (Onduleur hybride)
           </option>
           {INVERTER_POWER.map((power, index) => (
             <option key={index} value={power.value}>

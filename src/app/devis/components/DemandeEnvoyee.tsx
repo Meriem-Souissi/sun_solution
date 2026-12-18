@@ -23,8 +23,8 @@ const DemandeEnvoyee = ({ handleReset }: DemandeEnvoyeeProps) => {
         Demande envoyée
       </h3>
       <p className="text-(--slate) text-sm sm:text-base max-w-[38ch] leading-relaxed mb-7">
-        Merci, votre demande a bien été reçue. Notre équipe l'étudie
-        et vous recontacte sous 48h ouvrées.
+        Merci, votre demande a bien été reçue. Notre équipe l&apos;étudie et
+        vous recontacte sous 48h ouvrées.
       </p>
       {/* Vide le formulaire et revient à l'étape 1 */}
       <BlueButton type="button" onClick={handleReset}>

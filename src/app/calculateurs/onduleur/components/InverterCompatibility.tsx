@@ -128,7 +128,7 @@ const InverterCompatibility = ({
           htmlFor="typeOnduleur"
           className="block text-xs font-semibold text-(--ink) mb-2.5"
         >
-          Type d'onduleur
+          Type d&apos;onduleur
         </label>
         <select
           id="typeOnduleur"
