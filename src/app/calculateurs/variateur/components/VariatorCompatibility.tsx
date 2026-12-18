@@ -16,88 +16,81 @@ const MOTO_POMPE_POWER = [
   { name: "40 HP", value: 40 },
 ];
 
+// Règle donnée par le client : chaque variateur avec LA puissance de motopompe (en HP) qui lui convient.
+// Si le client change d'avis, il suffit de modifier cette liste.
 const VARIATOR_MODELS = [
-  { name: "INVT GD100-PV (5 HP)", power: 5 },
-  { name: "INVT GD100-PV (7.5 ou 10 HP)", power: 7.5 },
-  { name: "INVT GD100-PV (10 ou 15 HP)", power: 10 },
-  { name: "INVT GD100-PV (15 ou 20 HP)", power: 15 },
-  { name: "INVT GD100-PV (20 ou 25 HP)", power: 20 },
-  { name: "INVT GD100-PV (25 ou 30 HP)", power: 25 },
-  { name: "INVT GD100-PV (30 ou 35 HP)", power: 30 },
-  { name: "INVT GD100-PV (35 ou 40 HP)", power: 35 },
-  { name: "INVT GD100-PV (40 ou 45 HP)", power: 40 },
+  { name: "INVT GD100-PV (5 HP)", motopompe: 5 },
+  { name: "INVT GD100-PV (7.5 ou 10 HP)", motopompe: 7.5 },
+  { name: "INVT GD100-PV (10 ou 15 HP)", motopompe: 10 },
+  { name: "INVT GD100-PV (15 ou 20 HP)", motopompe: 15 },
+  { name: "INVT GD100-PV (20 ou 25 HP)", motopompe: 20 },
+  { name: "INVT GD100-PV (25 ou 30 HP)", motopompe: 25 },
+  { name: "INVT GD100-PV (30 ou 35 HP)", motopompe: 30 },
+  { name: "INVT GD100-PV (35 ou 40 HP)", motopompe: 35 },
+  { name: "INVT GD100-PV (45 ou 50 HP)", motopompe: 40 },
 ];
 
 // Vérifie si le variateur choisi est compatible avec la puissance de la motopompe.
 // Fonction simple, hors du composant : elle reçoit tout ce dont elle a besoin en paramètres.
-function verifierCompatibilite(
-  puissanceMotopompe: string,
-  puissanceVariateur: string,
-  variateur: string,
-) {
-  if (puissanceMotopompe == "") {
+function verifierCompatibilite(puissanceMotopompe: string, variateur: string) {
+  if (puissanceMotopompe === "") {
     return {
       status: "Sélectionner la puissance de la motopompe",
       state: "pending", // pending, ok, bad
     };
   }
-  if (puissanceVariateur == "") {
+
+  // On retrouve le modèle choisi dans la liste
+  const modele = VARIATOR_MODELS.find((m) => m.name === variateur);
+  if (!modele) {
     return {
-      status: "Sélectionner la puissance du variateur.",
-      state: "pending", // pending, ok, bad
+      status: "Sélectionner un modèle de variateur.",
+      state: "pending",
     };
   }
 
-  if (
-    puissanceMotopompe === puissanceVariateur &&
-    parseFloat(puissanceMotopompe) > 0 &&
-    parseFloat(puissanceVariateur) > 0
-  ) {
+  const puissance = parseFloat(puissanceMotopompe);
+
+  // Compatible : le modèle choisi est celui prévu pour cette motopompe
+  if (modele.motopompe === puissance) {
     return {
-      status: `✅ Compatible ! Un variateur de ${variateur} convient parfaitement pour une motopompe de ${puissanceMotopompe} HP.`,
+      status: `✅ Compatible ! Le variateur ${variateur} convient parfaitement à une motopompe de ${puissance} HP.`,
       state: "ok",
     };
-  } else {
-    return {
-      status: `❌ Incompatible. Un variateur de ${variateur} n'est pas compatible pour une motopompe de ${puissanceMotopompe} HP.`,
-      state: "bad",
-    };
   }
+
+  // Incompatible : on cherche le bon modèle pour le proposer au visiteur
+  const bonModele = VARIATOR_MODELS.find((m) => m.motopompe === puissance);
+  return {
+    status: `❌ Incompatible. Pour une motopompe de ${puissance} HP, choisissez le variateur ${bonModele?.name}.`,
+    state: "bad",
+  };
 }
 
 // Message affiché tant que l'utilisateur n'a pas cliqué sur « Vérifier la compatibilité »
 const RESULTAT_INITIAL = {
   status:
-    "Choisissez les puissances puis cliquez sur « Vérifier la compatibilité »",
+    "Choisissez la puissance de la motopompe et un modèle, puis cliquez sur « Vérifier la compatibilité »",
   state: "pending",
 };
 
-const InverterCompatibility = () => {
+const VariatorCompatibility = () => {
   const [motoPompePower, setmotoPompePower] = useState<string>("");
   const [selectedVariator, setSelectedVariator] = useState<string>("");
-  const [variatorPower, setVariatorPower] = useState<string>("");
 
   // Résultat mémorisé : il ne change qu'au clic sur le bouton
   const [compatibilityResult, setCompatibilityResult] =
     useState(RESULTAT_INITIAL);
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setSelectedVariator(value);
-
-    const found = VARIATOR_MODELS.find((item) => item.name === value);
-    if (found) {
-      setVariatorPower(found.power.toString());
-    } else {
-      setVariatorPower("");
-    }
+    setSelectedVariator(e.target.value);
     setCompatibilityResult(RESULTAT_INITIAL); // la sélection a changé : l'ancien résultat n'est plus valable
   };
 
   // Clic sur « Vérifier la compatibilité » : on calcule puis on enregistre le résultat
   const handleVerifier = () => {
     setCompatibilityResult(
-      verifierCompatibilite(motoPompePower, variatorPower, selectedVariator),
+      verifierCompatibilite(motoPompePower, selectedVariator),
     );
   };
 
@@ -146,7 +139,7 @@ const InverterCompatibility = () => {
           htmlFor="typeVariateur"
           className="block text-xs font-semibold text-(--ink) mb-2.5"
         >
-          Puissance du variateur (HP)
+          Modèle du variateur (HP)
         </label>
         <select
           id="typeVariateur"
@@ -196,4 +189,4 @@ const InverterCompatibility = () => {
     </div>
   );
 };
-export default InverterCompatibility;
+export default VariatorCompatibility;
