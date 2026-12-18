@@ -1,4 +1,3 @@
-// import InverterCompatibility from "./components/InverterCompatibility";
 import BatteryCompatibility from "./components/BatteryCompatibility";
 import BatteryOrderSection from "./components/BatteryOrderSection";
 

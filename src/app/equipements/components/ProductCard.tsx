@@ -10,6 +10,7 @@ import PanierIcon from "../../../components/icons/PanierIcon";
 import ToastIcon from "../../../components/icons/ToastIcon";
 import CloseIcon from "@/components/icons/CloseIcon";
 import BlueButton from "@/components/ui/BlueButton";
+import { ajouterAuPanier } from "@/lib/panier";
 
 export default function ProductCard({ product }: { product: Product }) {
   const [imageError, setImageError] = useState(false);
@@ -30,34 +31,14 @@ export default function ProductCard({ product }: { product: Product }) {
     setQuantity((prev) => Math.max(1, prev + valeur));
   };
 
-  // Ajout au panier via localStorage
-  const ajouterAuPanier = (articleId: any, nomArticle: string) => {
-    if (typeof window === "undefined") return;
-
-    const existingCart = JSON.parse(
-      localStorage.getItem("panierSolaire") || "[]",
-    );
-    const indexArticle = existingCart.findIndex(
-      (item: any) => item.id === articleId,
-    );
-
+  // Clic sur le bouton : on vérifie le modèle, on ajoute, puis on confirme
+  const handleAjouter = () => {
     if (!selectedModel) {
       alert("Veuillez choisir le modèle.");
       return;
     }
-    if (indexArticle !== -1) {
-      existingCart[indexArticle].quantite += quantity;
-    } else {
-      existingCart.push({
-        id: articleId,
-        nom: selectedModel ? `${nomArticle}` : null,
-        quantite: quantity,
-      });
-    }
 
-    localStorage.setItem("panierSolaire", JSON.stringify(existingCart));
-
-    window.dispatchEvent(new CustomEvent("cartUpdated"));
+    ajouterAuPanier(selectedModel, quantity);
     setShowToast(true);
 
     // Masque le toast automatiquement après 3 secondes
@@ -180,10 +161,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 </div>
               </div>
               <div>
-                <BlueButton
-                  type="button"
-                  onClick={() => ajouterAuPanier(selectedModel, selectedModel)}
-                >
+                <BlueButton type="button" onClick={handleAjouter}>
                   Ajouter au panier{" "}
                 </BlueButton>
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import PanierIcon from "@/components/icons/PanierIcon";
+import { ajouterAuPanier } from "@/lib/panier";
 import React, { useState } from "react";
 
 const VARIATOR_MODELS = [
@@ -14,9 +15,10 @@ const VARIATOR_MODELS = [
   { name: "INVT GD100-PV (35 HP)", power: 35 },
   { name: "INVT GD100-PV (40 HP)", power: 40 },
   { name: "INVT GD100-PV (45 HP)", power: 45 },
+  { name: "INVT GD100-PV (50 HP)", power: 50 },
 ];
 
-const InverterOrderSection = () => {
+const VariatorOrderSection = () => {
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
 
@@ -25,36 +27,17 @@ const InverterOrderSection = () => {
     setQuantity((prev) => Math.max(1, prev + valeur));
   };
 
-  // Ajout au panier via localStorage
-  const ajouterAuPanier = (articleId: any, nomArticle: string) => {
-    if (typeof window === "undefined") return;
-
-    const existingCart = JSON.parse(
-      localStorage.getItem("panierSolaire") || "[]",
-    );
-    const indexArticle = existingCart.findIndex(
-      (item: any) => item.id === articleId,
-    );
+  // Clic sur le bouton : on vérifie le modèle, on ajoute, puis on confirme
+  const handleAjouter = () => {
     if (!selectedModel) {
       alert("Veuillez choisir le modèle.");
       return;
     }
 
-    if (indexArticle !== -1) {
-      existingCart[indexArticle].quantite += quantity;
-    } else {
-      existingCart.push({
-        id: articleId,
-        nom: selectedModel ? `${nomArticle}` : null,
-        quantite: quantity,
-      });
-    }
-
-    localStorage.setItem("panierSolaire", JSON.stringify(existingCart));
+    ajouterAuPanier(selectedModel, quantity);
     alert(
-      `Succès ! ${quantity} unité(s) de "${nomArticle}" ajoutée(s) au panier.`,
+      `Succès ! ${quantity} unité(s) de "${selectedModel}" ajoutée(s) au panier.`,
     );
-    window.dispatchEvent(new CustomEvent("cartUpdated"));
   };
 
   return (
@@ -152,7 +135,7 @@ const InverterOrderSection = () => {
       {/* Bouton d'ajout au panier */}
       <button
         type="button"
-        onClick={() => ajouterAuPanier(selectedModel, selectedModel)}
+        onClick={handleAjouter}
         className="flex items-center justify-center gap-2.5 w-full py-4 px-7 bg-(--forest) text-(--cream) rounded-full font-bold text-[15px] shadow-[0_14px_28px_-12px_rgba(20,72,112,0.5)] hover:bg-(--forest-deep) hover:-translate-y-0.5 transition-all cursor-pointer"
       >
         <PanierIcon />
@@ -161,4 +144,4 @@ const InverterOrderSection = () => {
     </div>
   );
 };
-export default InverterOrderSection;
+export default VariatorOrderSection;

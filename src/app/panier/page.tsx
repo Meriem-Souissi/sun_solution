@@ -2,12 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-
-type CartItem = {
-  id: string | number;
-  nom: string;
-  quantite: number;
-};
+import { CartItem } from "@/types/panier";
 
 type OrderFormState = {
   nom: string;
@@ -48,7 +43,7 @@ export default function CartPage() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
       const validItems = saved.filter(
-        (it: any) => it && it.nom && parseInt(it.quantite, 10) > 0,
+        (it: CartItem) => it && it.nom && it.quantite > 0,
       );
       setPanier(validItems);
     } catch {

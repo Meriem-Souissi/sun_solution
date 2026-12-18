@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import InverterCompatibility from "./InverterCompatibility";
-import OrderSection from "./InverterOrderSection";
+import InverterOrderSection from "./InverterOrderSection";
 import { PRODUCTS } from "../../../../data/products";
 
 const CalculatorContent = () => {
@@ -14,7 +14,7 @@ const CalculatorContent = () => {
   return (
     <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">
       <InverterCompatibility inverter_models={INVERTER_MODELS} />
-      <OrderSection inverter_models={INVERTER_MODELS} />
+      <InverterOrderSection inverter_models={INVERTER_MODELS} />
     </div>
   );
 };
