@@ -444,7 +444,7 @@ export default function CartPage() {
                   </div>
 
                   <button type="submit" className="blue-button">
-                    <span>Valider ma commande</span>
+                    <span>Demander une devis</span>
                     <svg
                       className="w-[15px] h-[15px] transition-transform duration-200 group-hover:translate-x-[3px]"
                       viewBox="0 0 24 24"
@@ -527,7 +527,7 @@ export default function CartPage() {
                 </svg>
               </div>
               <h2 className="font-serif font-medium text-[clamp(24px,3vw,30px)] text-(--ink) mb-[12px]">
-                Commande envoyée
+                Demande de devis envoyée
               </h2>
               <p className="text-(--slate) text-[15.5px] max-w-[44ch] mx-auto mb-[28px]">
                 Merci {orderDone.client.nom}, votre commande a bien été reçue.

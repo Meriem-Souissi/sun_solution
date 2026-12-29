@@ -2,7 +2,7 @@
 
 import PanierIcon from "@/components/icons/PanierIcon";
 import { ajouterAuPanier } from "@/lib/panier";
-import React, { useState } from "react";
+import { useState } from "react";
 
 const VARIATOR_MODELS = [
   { name: "INVT GD100-PV (5 HP)", power: 5 },

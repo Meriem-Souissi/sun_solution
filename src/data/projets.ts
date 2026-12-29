@@ -13,7 +13,7 @@ export const PROJECTS: Project[] = [
   {
     id: "res-tunis",
     category: "Résidentiel",
-    kwc: 2.2,
+    kwc: 2.7,
     gov: "Tunis",
     title: "Autoconsommation Résidentielle",
     description: "Installation en toiture plate avec revente du surplus.",
