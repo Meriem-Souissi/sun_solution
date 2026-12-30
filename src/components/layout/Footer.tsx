@@ -30,7 +30,7 @@ const Footer = () => {
                   priority
                 />
               </div>
-              <p className="text-[14.5px] text-[#B7C4B9] max-w-[350px] leading-[1.6] mb-5">
+              <p className="text-[14.5px] text-[#B7C4B9] max-w-[350px] leading-[1.6] mb-5 sm:text-justify hyphens-auto">
                 EPC Fournisseur photovoltaïque certifié — études, installation
                 et maintenance pour particuliers et entreprises.
               </p>

@@ -76,7 +76,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
           {project.title}
         </h3>
 
-        <p className="text-slate leading-[1.6] grow mb-5.5 text-[14px]">
+        <p className="text-slate leading-[1.6] grow mb-5.5 text-[14px] sm:text-justify hyphens-auto">
           {project.description}
         </p>
 

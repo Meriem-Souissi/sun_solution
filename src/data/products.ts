@@ -14,7 +14,7 @@ export const PRODUCTS: Product[] = [
     image: "/images/equipements/jonsol.jpg",
     techSheetUrl: "/fiches-techniques/fiche technique Jonsol.pdf",
     badge: { label: "Top Vente", variant: "gold" },
-    calculator: "/calculateurs/modules",
+    calculator: "/calculateurs/module",
     models: [{ name: "JONSOL 550 W", power: 550 }],
   },
   {
@@ -82,7 +82,7 @@ export const PRODUCTS: Product[] = [
     title: "Onduleur Huawei SUN2000 (30-40-50)",
     category: "Onduleurs triphasés",
     description:
-      "La gamme Huawei SUN2000 (30–40 kW) regroupe des onduleurs triphasés adaptés aux installations photovoltaïques de moyenne et grande puissance, notamment dans les secteurs commercial et industriel.",
+      "La gamme Huawei SUN2000 (30–40-50 kW) regroupe des onduleurs triphasés adaptés aux installations photovoltaïques de moyenne et grande puissance, notamment dans les secteurs commercial et industriel.",
     features: ["Sécurité renforcée", "Conception robuste"],
     image: "/images/equipements/onduleur HWAWEI 2000-30ktl-m3.jpg",
     techSheetUrl: "/fiches-techniques/SUN2000-30-40-50KTL.pdf",

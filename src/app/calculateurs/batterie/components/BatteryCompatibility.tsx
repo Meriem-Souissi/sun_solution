@@ -99,7 +99,7 @@ const BatteryCompatibility = () => {
           Compatibilité{" "}
           <span className="italic text-(--forest)">Onduleur / Batterie</span>
         </h2>
-        <p className="text-(--slate-custom) text-[15.5px]">
+        <p className="text-(--slate-custom) text-[15.5px] sm:text-justify hyphens-auto">
           Testez le dimensionnement de votre installation :
         </p>
       </div>

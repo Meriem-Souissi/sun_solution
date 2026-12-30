@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ContactInfos from "@/components/ui/ContactInfos";
-import DevisForm from "./components/DevisForm";
+import EtudeForm from "./components/EtudeForm";
 
 // Titre de l'onglet : « Demander une étude | Sun Solution » (grâce au modèle défini dans layout.tsx)
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Demandez votre étude photovoltaïque sans engagement en Tunisie : autorisation, autoproduction en basse ou moyenne tension, et pompage solaire.",
 };
 
-const Devis = () => {
+const Etude = () => {
   return (
     <div className="min-h-screen bg-(--cream) text-(--ink)">
       {/* PAGE HERO */}
@@ -46,11 +46,11 @@ const Devis = () => {
           </div>
 
           {/* FORMULAIRE MULTI-ÉTAPES */}
-          <DevisForm />
+          <EtudeForm />
         </div>
       </section>
     </div>
   );
 };
 
-export default Devis;
+export default Etude;

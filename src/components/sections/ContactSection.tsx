@@ -2,45 +2,52 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 
-import {
-  type ChampContact,
-  envoyerMessageContact,
-} from "@/app/actions/contact";
+import { envoyerMessageContact } from "@/app/actions/contact";
 import BigCheckIcon from "../icons/BigCheckIcon";
 import BlueButton from "../ui/BlueButton";
 import ContactInfos from "../ui/ContactInfos";
+import MessageErreur from "../ui/MessageErreur";
+import {
+  type ChampFormulaireContact,
+  type ErreursContact,
+  verifierContact,
+} from "@/lib/validationContact";
+
+// L'ordre des champs à l'écran : sert à placer le curseur dans le premier champ à corriger
+const CHAMPS: ChampFormulaireContact[] = ["nom", "telephone", "email", "adresse", "message"];
 
 // Un titre et son champ : le champ est dans le label, donc les deux sont reliés.
-// Si l'admin refuse le champ, son erreur s'affiche en dessous, en rouge.
+// En cas d'erreur (vérification du navigateur OU refus de l'admin),
+// le message rouge s'affiche sous le champ (id = "contact-<champ>-erreur").
 const Field = ({
   label,
+  champ,
   erreur,
   children,
 }: {
   label: string;
+  champ: ChampFormulaireContact;
   erreur?: string;
   children: React.ReactNode;
 }) => {
   return (
-    <label className="mb-4.5 block">
-      <span className="mb-2 block text-[13px] font-semibold text-[#17242E]">
-        {label}
-      </span>
-      {children}
-      {erreur && (
-        <span className="mt-1.5 block text-[12.5px] text-(--terracotta)">
-          {erreur}
+    <div className="mb-4.5">
+      <label className="block">
+        <span className="mb-2 block text-[13px] font-semibold text-[#17242E]">
+          {label}
         </span>
-      )}
-    </label>
+        {children}
+      </label>
+      {erreur && <MessageErreur id={`contact-${champ}-erreur`} message={erreur} />}
+    </div>
   );
 };
 
 const ContactSection = () => {
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [erreurs, setErreurs] = useState<Partial<Record<ChampContact, string>>>({});
+  const [erreur, setErreur] = useState<string | null>(null); // erreur générale (admin injoignable…)
+  const [erreurs, setErreurs] = useState<ErreursContact>({}); // une erreur par champ
 
   // Heure d'affichage du formulaire : un robot l'envoie en moins de 3 s, un humain non
   const debut = useRef(0);
@@ -48,33 +55,68 @@ const ContactSection = () => {
     debut.current = Date.now();
   }, []);
 
-  // Le navigateur vérifie les champs (required, email) avant d'appeler handleSubmit.
+  // Les attributs d'un champ : rouge si erreur (aria-invalid), et relié à son message
+  const attributsErreur = (champ: ChampFormulaireContact) => ({
+    "aria-invalid": Boolean(erreurs[champ]),
+    "aria-describedby": erreurs[champ] ? `contact-${champ}-erreur` : undefined,
+  });
+
+  // Un champ est modifié : son message disparaît
+  const handleChange = (event: FormEvent<HTMLFormElement>) => {
+    const champ = (event.target as HTMLInputElement).name as ChampFormulaireContact;
+    setErreurs((prev) => ({ ...prev, [champ]: undefined }));
+  };
+
+  // Place le curseur dans le premier champ qui a une erreur. Renvoie true s'il y en a un.
+  const allerAuPremierChampEnErreur = (form: HTMLFormElement, liste: ErreursContact) => {
+    const premier = CHAMPS.find((champ) => liste[champ]);
+    if (premier) (form.elements.namedItem(premier) as HTMLElement | null)?.focus();
+    return Boolean(premier);
+  };
+
+  // 1. Vérification dans le navigateur (nos messages sous les champs, pas les bulles du navigateur)
+  // 2. Envoi à l'admin, qui revérifie tout : s'il refuse un champ, son erreur s'affiche au même endroit.
   // Les champs ne sont jamais vidés en cas d'erreur : le visiteur n'a rien à retaper.
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (envoiEnCours) return; // un seul envoi à la fois
 
-    setEnvoiEnCours(true);
+    // On garde le formulaire maintenant : après un « await », event.currentTarget ne vaut plus rien
+    const form = event.currentTarget;
+    const donnees = new FormData(form);
+    const valeur = (champ: ChampFormulaireContact) => String(donnees.get(champ) ?? "");
+
+    // --- 1. Vérification avant l'envoi ---
+    const nouvellesErreurs = verifierContact({
+      nom: valeur("nom"),
+      telephone: valeur("telephone"),
+      email: valeur("email"),
+      adresse: valeur("adresse"),
+      message: valeur("message"),
+    });
+    setErreurs(nouvellesErreurs);
     setErreur(null);
-    setErreurs({});
+    if (allerAuPremierChampEnErreur(form, nouvellesErreurs)) return;
 
-    const resultat = await envoyerMessageContact(
-      new FormData(event.currentTarget),
-      Date.now() - debut.current,
-    );
-
+    // --- 2. Envoi à l'admin ---
+    setEnvoiEnCours(true);
+    const resultat = await envoyerMessageContact(donnees, Date.now() - debut.current);
     setEnvoiEnCours(false);
+
     if (resultat.ok) {
       setSubmitted(true);
     } else {
       setErreur(resultat.erreur);
-      setErreurs(resultat.erreurs ?? {});
+      const erreursAdmin = resultat.erreurs ?? {};
+      setErreurs(erreursAdmin);
+      allerAuPremierChampEnErreur(form, erreursAdmin);
     }
   };
 
-  // « Envoyer un nouveau message » : nouveau formulaire vide, chronomètre relancé
+  // « Envoyer un nouveau message » : nouveau formulaire vide, sans message d'erreur, chronomètre relancé
   const resetForm = () => {
     debut.current = Date.now();
+    setErreurs({});
     setSubmitted(false);
   };
 
@@ -91,59 +133,64 @@ const ContactSection = () => {
         {/* Le cadre blanc contient le formulaire, ou le message de succès */}
         <div className="w-full self-start rounded-[20px] border border-[#E3DFD3] bg-white p-6 shadow-[0_30px_60px_-32px_rgba(30,36,32,0.25)] min-[521px]:p-10">
           {!submitted ? (
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} onChange={handleChange} noValidate>
               <div className="grid grid-cols-1 gap-4 min-[521px]:grid-cols-2">
-                <Field label="Nom complet *" erreur={erreurs.nom}>
+                <Field label="Nom complet *" champ="nom" erreur={erreurs.nom}>
                   <input
                     name="nom"
                     type="text"
                     placeholder="Votre nom"
                     required
                     maxLength={100}
+                    {...attributsErreur("nom")}
                     className="input-class"
                   />
                 </Field>
 
-                <Field label="Téléphone *" erreur={erreurs.telephone}>
+                <Field label="Téléphone *" champ="telephone" erreur={erreurs.telephone}>
                   <input
                     name="telephone"
                     type="tel"
                     placeholder="+216 ..."
                     required
                     maxLength={25}
+                    {...attributsErreur("telephone")}
                     className="input-class"
                   />
                 </Field>
               </div>
 
-              <Field label="Email *" erreur={erreurs.email}>
+              <Field label="Email *" champ="email" erreur={erreurs.email}>
                 <input
                   name="email"
                   type="email"
                   placeholder="vous@exemple.com"
                   required
                   maxLength={254}
+                  {...attributsErreur("email")}
                   className="input-class"
                 />
               </Field>
-              <Field label="Adresse *" erreur={erreurs.adresse}>
+              <Field label="Adresse *" champ="adresse" erreur={erreurs.adresse}>
                 <input
                   name="adresse"
                   type="text"
                   placeholder="Saisir votre adresse"
                   required
                   maxLength={200}
+                  {...attributsErreur("adresse")}
                   className="input-class"
                 />
               </Field>
 
-              <Field label="Votre message *" erreur={erreurs.message}>
+              <Field label="Votre message *" champ="message" erreur={erreurs.message}>
                 <textarea
                   name="message"
                   placeholder="Votre message"
                   required
                   minLength={10}
                   maxLength={3000}
+                  {...attributsErreur("message")}
                   className="input-class min-h-24 resize-y"
                 />
               </Field>

@@ -1,10 +1,26 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { PRODUCTS } from "@/data/products";
 import { CartItem } from "@/types/panier";
 import { enregistrerPanier } from "@/lib/panier";
 import { usePanier } from "@/hooks/usePanier";
+import MessageErreur from "@/components/ui/MessageErreur";
+import { verifierCommande, type ChampCommande, type ErreursCommande } from "./validation";
+
+// Identifiant du champ de chaque erreur (pour placer le curseur dans le premier champ à corriger)
+const ID_CHAMP: Record<ChampCommande, string> = {
+  nom: "o-nom",
+  telephone: "o-tel",
+  email: "o-email",
+  adresse: "o-adresse",
+};
+
+// Classes ajoutées à un champ en erreur : bordure et halo rouges, même quand le curseur y est
+const CHAMP_ROUGE =
+  " aria-invalid:border-(--terracotta) aria-invalid:focus:border-(--terracotta) aria-invalid:focus:shadow-[0_0_0_3px_rgba(217,33,21,0.10)]";
 
 type OrderFormState = {
   nom: string;
@@ -37,6 +53,19 @@ export default function CartPage() {
     adresse: "",
     message: "",
   });
+  const [erreurs, setErreurs] = useState<ErreursCommande>({}); // une erreur par champ
+
+  // Modifie un champ, et efface son erreur : le message disparaît dès qu'on corrige
+  const modifier = (champ: keyof OrderFormState, valeur: string) => {
+    setFormData((prev) => ({ ...prev, [champ]: valeur }));
+    setErreurs((prev) => ({ ...prev, [champ]: undefined }));
+  };
+
+  // Les attributs d'un champ vérifié : rouge si erreur, et relié à son message
+  const attributsErreur = (champ: ChampCommande) => ({
+    "aria-invalid": Boolean(erreurs[champ]),
+    "aria-describedby": erreurs[champ] ? `${ID_CHAMP[champ]}-erreur` : undefined,
+  });
 
   const handleQuantityChange = (id: string | number, delta: number) => {
     const updated = panier.map((item) => {
@@ -66,20 +95,25 @@ export default function CartPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      !formData.nom ||
-      !formData.telephone ||
-      !formData.email ||
-      !formData.reception ||
-      !formData.adresse
-    ) {
-      alert("Veuillez remplir tous les champs obligatoires.");
+
+    // Vérification : une erreur par champ, affichée sous le champ (plus d'alerte)
+    const nouvellesErreurs = verifierCommande(formData);
+    setErreurs(nouvellesErreurs);
+    const premier = (Object.keys(ID_CHAMP) as ChampCommande[]).find(
+      (champ) => nouvellesErreurs[champ],
+    );
+    if (premier) {
+      document.getElementById(ID_CHAMP[premier])?.focus(); // curseur dans le premier champ à corriger
       return;
     }
     if (panier.length === 0) return;
 
     const orderData = {
-      client: { ...formData },
+      client: {
+        ...formData,
+        // Retrait en atelier : pas d'adresse (même si une adresse avait été tapée avant)
+        adresse: formData.reception === "livraison" ? formData.adresse : "",
+      },
       articles: [...panier],
     };
 
@@ -89,6 +123,12 @@ export default function CartPage() {
   };
 
   const isPanel = (nom: string) => /module|jonsol/i.test(nom);
+
+  // Retrouve le produit d'un article du panier (par le nom du modèle, ou le titre du produit s'il n'a pas de modèle)
+  const produitDe = (nom: string) =>
+    PRODUCTS.find(
+      (p) => p.title === nom || p.models.some((m) => m.name === nom),
+    );
 
   const totalArticles = panier.reduce((sum, it) => sum + it.quantite, 0);
 
@@ -135,116 +175,139 @@ export default function CartPage() {
                   </div>
 
                   <div>
-                    {panier.map((it) => (
-                      <article
-                        key={it.id}
-                        className="grid grid-cols-[64px_1fr_auto] max-[560px]:grid-cols-[56px_1fr] gap-[18px] max-[560px]:gap-[14px] items-center py-[22px] border-t border-(--line) first:border-t-0"
-                      >
-                        <div className="w-[64px] h-[64px] max-[560px]:w-[56px] max-[560px]:h-[56px] rounded-[16px] text-(--forest-soft) bg-gradient-to-br from-(--sage) to-(--cream) flex items-center justify-center">
-                          {isPanel(it.nom) ? (
-                            <svg
-                              width="30px"
-                              height="30px"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.4"
-                            >
-                              <rect
-                                x="3"
-                                y="4"
-                                width="18"
-                                height="14"
-                                rx="1.2"
+                    {panier.map((it) => {
+                      const produit = produitDe(it.nom); // undefined si le nom n'existe plus dans le catalogue
+                      return (
+                        <article
+                          key={it.id}
+                          className="grid grid-cols-[64px_1fr_auto] max-[560px]:grid-cols-[56px_1fr] gap-[18px] max-[560px]:gap-[14px] items-center py-[22px] border-t border-(--line) first:border-t-0"
+                        >
+                          {produit ? (
+                            // Image du produit, dans un cadre blanc arrondi (comme les cartes de la page Équipements)
+                            <div className="relative w-[64px] h-[64px] max-[560px]:w-[56px] max-[560px]:h-[56px] rounded-[16px] overflow-hidden bg-(--white) border border-(--line)">
+                              <Image
+                                src={produit.image}
+                                alt={produit.title}
+                                fill
+                                sizes="64px"
+                                className="object-contain p-1.5"
                               />
-                              <path d="M3 9h18M3 14h18M9 4v14M15 4v14M8 21h8" />
-                            </svg>
+                            </div>
                           ) : (
-                            <svg
-                              className="w-[30px] h-[30px]"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.4"
-                            >
-                              <rect x="5" y="3" width="14" height="18" rx="2" />
-                              <path d="M13 7l-3 5h4l-3 5" />
-                            </svg>
+                            <div className="w-[64px] h-[64px] max-[560px]:w-[56px] max-[560px]:h-[56px] rounded-[16px] text-(--forest-soft) bg-gradient-to-br from-(--sage) to-(--cream) flex items-center justify-center">
+                              {isPanel(it.nom) ? (
+                                <svg
+                                  width="30px"
+                                  height="30px"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.4"
+                                >
+                                  <rect
+                                    x="3"
+                                    y="4"
+                                    width="18"
+                                    height="14"
+                                    rx="1.2"
+                                  />
+                                  <path d="M3 9h18M3 14h18M9 4v14M15 4v14M8 21h8" />
+                                </svg>
+                              ) : (
+                                <svg
+                                  className="w-[30px] h-[30px]"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.4"
+                                >
+                                  <rect
+                                    x="5"
+                                    y="3"
+                                    width="14"
+                                    height="18"
+                                    rx="2"
+                                  />
+                                  <path d="M13 7l-3 5h4l-3 5" />
+                                </svg>
+                              )}
+                            </div>
                           )}
-                        </div>
 
-                        <div>
-                          <div className="text-[12px] font-semibold text-(--gold-deep) mb-[3px]">
-                            {isPanel(it.nom) ? "Modules solaires" : "Onduleurs"}
+                          <div>
+                            <div className="text-[12px] font-semibold text-(--gold-deep) mb-[3px]">
+                              {/* Vraie catégorie du catalogue ; « Équipement » si le produit n'existe plus */}
+                              {produit ? produit.category : "Équipement"}
+                            </div>
+                            <h3 className="font-serif font-medium text-[17.5px] text-(--ink) leading-[1.3]">
+                              {it.nom}
+                            </h3>
                           </div>
-                          <h3 className="font-serif font-medium text-[17.5px] text-(--ink) leading-[1.3]">
-                            {it.nom}
-                          </h3>
-                        </div>
 
-                        <div className="flex items-center gap-[14px] max-[560px]:col-span-full max-[560px]:justify-between">
-                          <div className="inline-flex items-center gap-1 bg-(--cream) border border-(--line) rounded-full p-1">
+                          <div className="flex items-center gap-[14px] max-[560px]:col-span-full max-[560px]:justify-between">
+                            <div className="inline-flex items-center gap-1 bg-(--cream) border border-(--line) rounded-full p-1">
+                              <button
+                                type="button"
+                                onClick={() => handleQuantityChange(it.id, -1)}
+                                disabled={it.quantite <= 1}
+                                aria-label={`Diminuer la quantité de ${it.nom}`}
+                                className="w-[34px] h-[34px] rounded-full shrink-0 cursor-pointer flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                              >
+                                <svg
+                                  className="w-[14px] h-[14px]"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                >
+                                  <path d="M5 12h14" />
+                                </svg>
+                              </button>
+                              <span className="min-w-[40px] text-center font-serif font-medium text-[19px]">
+                                {it.quantite}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleQuantityChange(it.id, 1)}
+                                aria-label={`Augmenter la quantité de ${it.nom}`}
+                                className="w-[34px] h-[34px] rounded-full shrink-0 cursor-pointer flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) transition-colors"
+                              >
+                                <svg
+                                  className="w-[14px] h-[14px]"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                >
+                                  <path d="M12 5v14M5 12h14" />
+                                </svg>
+                              </button>
+                            </div>
+
                             <button
                               type="button"
-                              onClick={() => handleQuantityChange(it.id, -1)}
-                              disabled={it.quantite <= 1}
-                              aria-label={`Diminuer la quantité de ${it.nom}`}
-                              className="w-[34px] h-[34px] rounded-full shrink-0 cursor-pointer flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                              onClick={() => handleRemove(it.id)}
+                              aria-label={`Retirer ${it.nom} du panier`}
+                              className="w-[40px] h-[40px] rounded-full shrink-0 cursor-pointer flex items-center justify-center bg-(--white) border border-(--line) text-(--slate) hover:text-(--terracotta) hover:border-(--terracotta) hover:bg-[#FDF3F1] transition-colors"
                             >
                               <svg
-                                className="w-[14px] h-[14px]"
+                                className="w-[17px] h-[17px]"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.2"
+                                strokeWidth="1.7"
                                 strokeLinecap="round"
+                                strokeLinejoin="round"
                               >
-                                <path d="M5 12h14" />
-                              </svg>
-                            </button>
-                            <span className="min-w-[40px] text-center font-serif font-medium text-[19px]">
-                              {it.quantite}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleQuantityChange(it.id, 1)}
-                              aria-label={`Augmenter la quantité de ${it.nom}`}
-                              className="w-[34px] h-[34px] rounded-full shrink-0 cursor-pointer flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) transition-colors"
-                            >
-                              <svg
-                                className="w-[14px] h-[14px]"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                                strokeLinecap="round"
-                              >
-                                <path d="M12 5v14M5 12h14" />
+                                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
                               </svg>
                             </button>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleRemove(it.id)}
-                            aria-label={`Retirer ${it.nom} du panier`}
-                            className="w-[40px] h-[40px] rounded-full shrink-0 cursor-pointer flex items-center justify-center bg-(--white) border border-(--line) text-(--slate) hover:text-(--terracotta) hover:border-(--terracotta) hover:bg-[#FDF3F1] transition-colors"
-                          >
-                            <svg
-                              className="w-[17px] h-[17px]"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-                            </svg>
-                          </button>
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -291,7 +354,7 @@ export default function CartPage() {
                     </dd>
                   </div>
                 </dl>
-                <p className="text-[12.5px] text-(--slate) leading-[1.55] mb-[24px]">
+                <p className="text-[12.5px] text-(--slate) leading-[1.55] mb-[24px] sm:text-justify hyphens-auto">
                   Les prix vous sont communiqués sur devis, avec la
                   disponibilité et les frais de livraison.
                 </p>
@@ -311,11 +374,13 @@ export default function CartPage() {
                       autoComplete="name"
                       required
                       value={formData.nom}
-                      onChange={(e) =>
-                        setFormData({ ...formData, nom: e.target.value })
-                      }
-                      className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                      onChange={(e) => modifier("nom", e.target.value)}
+                      {...attributsErreur("nom")}
+                      className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                     />
+                    {erreurs.nom && (
+                      <MessageErreur id="o-nom-erreur" message={erreurs.nom} />
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 max-[560px]:grid-cols-1 gap-[14px] mb-[16px]">
@@ -333,14 +398,13 @@ export default function CartPage() {
                         autoComplete="tel"
                         required
                         value={formData.telephone}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            telephone: e.target.value,
-                          })
-                        }
-                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                        onChange={(e) => modifier("telephone", e.target.value)}
+                        {...attributsErreur("telephone")}
+                        className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                       />
+                      {erreurs.telephone && (
+                        <MessageErreur id="o-tel-erreur" message={erreurs.telephone} />
+                      )}
                     </div>
                     <div>
                       <label
@@ -356,11 +420,13 @@ export default function CartPage() {
                         autoComplete="email"
                         required
                         value={formData.email}
-                        onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
-                        }
-                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                        onChange={(e) => modifier("email", e.target.value)}
+                        {...attributsErreur("email")}
+                        className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                       />
+                      {erreurs.email && (
+                        <MessageErreur id="o-email-erreur" message={erreurs.email} />
+                      )}
                     </div>
                   </div>
 
@@ -377,9 +443,7 @@ export default function CartPage() {
                           name="reception"
                           value="livraison"
                           checked={formData.reception === "livraison"}
-                          onChange={() =>
-                            setFormData({ ...formData, reception: "livraison" })
-                          }
+                          onChange={() => modifier("reception", "livraison")}
                           className="accent-forest m-0"
                         />
                         <span>Livraison</span>
@@ -392,9 +456,10 @@ export default function CartPage() {
                           name="reception"
                           value="retrait"
                           checked={formData.reception === "retrait"}
-                          onChange={() =>
-                            setFormData({ ...formData, reception: "retrait" })
-                          }
+                          onChange={() => {
+                            modifier("reception", "retrait");
+                            setErreurs((prev) => ({ ...prev, adresse: undefined })); // plus d'adresse à demander
+                          }}
                           className="accent-forest m-0"
                         />
                         <span>Retrait en atelier</span>
@@ -417,11 +482,13 @@ export default function CartPage() {
                         autoComplete="street-address"
                         required
                         value={formData.adresse}
-                        onChange={(e) =>
-                          setFormData({ ...formData, adresse: e.target.value })
-                        }
-                        className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all"
+                        onChange={(e) => modifier("adresse", e.target.value)}
+                        {...attributsErreur("adresse")}
+                        className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                       />
+                      {erreurs.adresse && (
+                        <MessageErreur id="o-adresse-erreur" message={erreurs.adresse} />
+                      )}
                     </div>
                   )}
 
@@ -436,15 +503,13 @@ export default function CartPage() {
                       id="o-message"
                       placeholder="Délai souhaité, question sur un produit..."
                       value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
+                      onChange={(e) => modifier("message", e.target.value)}
                       className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all resize-vertical min-h-[80px]"
                     />
                   </div>
 
                   <button type="submit" className="blue-button">
-                    <span>Demander une devis</span>
+                    <span>Demander un devis</span>
                     <svg
                       className="w-[15px] h-[15px] transition-transform duration-200 group-hover:translate-x-[3px]"
                       viewBox="0 0 24 24"

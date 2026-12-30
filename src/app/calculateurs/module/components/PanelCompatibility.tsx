@@ -28,12 +28,11 @@ const PanelCompatibility = () => {
     }).format(totalKwc);
   }, [panelCount]);
 
-  // Gestion des boutons + et -
-  const handleStep = (delta: number) => {
-    const current = numericKwc;
-    const updated = Math.max(0, Math.round((current + delta) * 100) / 100);
-    setKwcInput(updated > 0 ? updated.toString() : "");
+  // Accepte seulement un nombre en cours de saisie : chiffres, avec au plus une virgule ou un point (ex. 12,5)
+  const handleChange = (valeur: string) => {
+    if (/^\d*[.,]?\d*$/.test(valeur)) setKwcInput(valeur);
   };
+
   return (
     <div className="max-w-140 mx-auto bg-(--white) border border-(--line) rounded-[22px] p-6 sm:p-11 shadow-[0_30px_60px_-34px_rgba(20,72,112,0.35)]">
       <div className="section-title"> Simulateur solaire</div>
@@ -42,7 +41,7 @@ const PanelCompatibility = () => {
         Calculez vos modules sur mesure
       </h2>
 
-      <p className="text-(--slate-custom) text-[15.5px] mb-7.5">
+      <p className="text-(--slate-custom) text-[15.5px] mb-7.5 sm:text-justify hyphens-auto">
         Entrez la puissance crête à installer (kWc) :
       </p>
 
@@ -53,60 +52,17 @@ const PanelCompatibility = () => {
         Puissance crête (kWc)
       </label>
 
-      {/* Champ de saisie interactif */}
-      <div className="flex items-center gap-2.5 bg-(--cream) border border-(--line) rounded-2xl p-2 transition-colors focus-within:border-(--forest) focus-within:bg-(--white)">
-        <button
-          type="button"
-          onClick={() => handleStep(-0.5)}
-          className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) transition-colors hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) cursor-pointer"
-          aria-label="Diminuer la puissance"
-        >
-          <svg
-            className="w-4 h-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          >
-            <path d="M5 12h14" />
-          </svg>
-        </button>
-
-        <input
-          id="calcKwc"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="any"
-          placeholder="0"
-          value={kwcInput}
-          onChange={(e) => setKwcInput(e.target.value)}
-          className="flex-1 min-w-0 w-full border-none bg-transparent outline-none text-center font-serif font-medium text-3xl text-(--ink) py-1 placeholder:text-[#b4b9bd]"
-        />
-
-        <span className="text-sm font-semibold text-(--slate-custom) pr-1.5">
-          kWc
-        </span>
-
-        <button
-          type="button"
-          onClick={() => handleStep(0.5)}
-          className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center bg-(--white) border border-(--line) text-(--forest) transition-colors hover:bg-(--forest) hover:border-(--forest) hover:text-(--cream) cursor-pointer"
-          aria-label="Augmenter la puissance"
-        >
-          <svg
-            className="w-4 h-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
-      </div>
+      {/* Champ de saisie (même style que le champ « Puissance Crête PV » du calculateur d'onduleur) */}
+      <input
+        id="calcKwc"
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder="Ex. : 12,5"
+        value={kwcInput}
+        onChange={(e) => handleChange(e.target.value)}
+        className="w-full px-4 py-3 bg-(--cream) border border-(--line) rounded-xl font-serif text-[22px] font-medium text-(--ink) placeholder:text-[#b4b9bd] focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all"
+      />
 
       {/* Résultats du calcul */}
       <dl
@@ -132,7 +88,7 @@ const PanelCompatibility = () => {
         </div>
       </dl>
 
-      <p className="mt-4.5 text-[12.5px] text-(--slate-custom) leading-normal">
+      <p className="mt-4.5 text-[12.5px] text-(--slate-custom) leading-normal sm:text-justify hyphens-auto">
         Calcul basé sur des modules de 550 W (JONSOL JSM144-550). Estimation
         indicative, sujette à étude technique.
       </p>

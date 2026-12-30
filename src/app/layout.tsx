@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import BarreProgression from "@/components/layout/BarreProgression";
 
 // Police des textes du site (les titres utilisent font-serif : Georgia)
 const geistSans = Geist({
@@ -58,8 +59,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* Barre de chargement en haut de l'écran, pendant les changements de page */}
+        <BarreProgression />
         <Header />
-        <main>{children}</main>
+        {/* flex-1 : le contenu prend toute la hauteur libre, le pied de page reste toujours en bas
+            (même quand la page est encore vide pendant son chargement) */}
+        <main className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

@@ -1,4 +1,4 @@
-import { FormState } from "@/types/devis";
+import { FormState } from "@/types/etude";
 
 export const FORM_INITIAL: FormState = {
   nom: "",

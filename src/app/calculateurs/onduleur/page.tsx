@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import CalculatorContent from "./components/CalculatorContent";
+import Chargement from "@/app/loading";
 
 export const dynamic = "force-dynamic";
 
 export default function SimulatorPage() {
   return (
-    <Suspense fallback={<div className="py-12 px-5">Chargement...</div>}>
+    // Pendant l'attente : le même squelette que les autres pages (et non un simple texte)
+    <Suspense fallback={<Chargement />}>
       <CalculatorContent />
     </Suspense>
   );

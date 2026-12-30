@@ -1,20 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Product } from "@/types/product";
 import Image from "next/image";
 import Link from "next/link";
 import DownloadIcon from "../../../components/icons/DownloadIcon";
 import CalculatorIcon from "../../../components/icons/CalculatorIcon";
 import PanierIcon from "../../../components/icons/PanierIcon";
-import ToastIcon from "../../../components/icons/ToastIcon";
 import CloseIcon from "@/components/icons/CloseIcon";
 import BlueButton from "@/components/ui/BlueButton";
 import { ajouterAuPanier } from "@/lib/panier";
+import Toast from "@/components/ui/Toast";
+import MessageErreur from "@/components/ui/MessageErreur";
+import { useToast } from "@/hooks/useToast";
 
 export default function ProductCard({ product }: { product: Product }) {
   const [imageError, setImageError] = useState(false);
-  const [showToast, setShowToast] = useState(false);
+  const { message, visible, afficher } = useToast(); // message de confirmation
+  const [erreurModele, setErreurModele] = useState(false); // true = « Ajouter » cliqué sans puissance
+  const groupePuissances = useRef<HTMLDivElement>(null); // pour placer le curseur sur la 1re puissance
+  const idErreur = useId(); // identifiant unique : il y a plusieurs cartes sur la page
   const [showPanelConfiguration, setShowPanelConfiguration] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedModel, setSelectedModel] = useState<string>("");
@@ -31,21 +36,24 @@ export default function ProductCard({ product }: { product: Product }) {
     setQuantity((prev) => Math.max(1, prev + valeur));
   };
 
+  // Nom ajouté au panier : le modèle choisi, ou le titre du produit s'il n'a pas de modèle (ex. EMU 200A)
+  const article = product.models.length === 0 ? product.title : selectedModel;
+
   // Clic sur le bouton : on vérifie le modèle, on ajoute, puis on confirme
   const handleAjouter = () => {
-    if (!selectedModel) {
-      alert("Veuillez choisir le modèle.");
+    // Seulement pour un produit avec modèles : une puissance doit être choisie
+    if (!article) {
+      // Pas d'alerte : message rouge sous les puissances, et le curseur est placé sur la première
+      setErreurModele(true);
+      groupePuissances.current?.querySelector("button")?.focus();
       return;
     }
 
-    ajouterAuPanier(selectedModel, quantity);
-    setShowToast(true);
+    ajouterAuPanier(article, quantity);
+    afficher(`Succès ! ${quantity} unité(s) de "${article}" ajoutée(s) au panier.`);
 
-    // Masque le toast automatiquement après 3 secondes
-    setTimeout(() => {
-      setShowToast(false);
-      setSelectedId(0);
-    }, 3000);
+    // Comme avant : la puissance choisie n'est plus surlignée 3 secondes après l'ajout
+    setTimeout(() => setSelectedId(0), 3000);
   };
 
   return (
@@ -74,10 +82,18 @@ export default function ProductCard({ product }: { product: Product }) {
               </div>
               {product.models.length !== 0 ? (
                 <div className="mb-[40px]">
-                  <span className="block mb-[10px] text-(--ink) font-semibold text-sm">
+                  <span
+                    className={`block mb-[10px] font-semibold text-sm ${erreurModele ? "text-(--terracotta)" : "text-(--ink)"}`}
+                  >
                     Puissance
                   </span>
-                  <div className="flex flex-wrap gap-2">
+                  <div
+                    ref={groupePuissances}
+                    role="group"
+                    aria-label="Puissance"
+                    aria-describedby={erreurModele ? idErreur : undefined}
+                    className="flex flex-wrap gap-2"
+                  >
                     {product.models.map((model) => {
                       const isSelected = selectedId === model.power;
                       return (
@@ -88,10 +104,11 @@ export default function ProductCard({ product }: { product: Product }) {
                               ? "text-(--cream) bg-(--forest) border-(--forest)"
                               : "text-(--slate) bg-(--cream) border-(--line)"
                           }`}
-                          onClick={() => (
-                            setSelectedModel(model.name),
-                            setSelectedId(model.power)
-                          )}
+                          onClick={() => {
+                            setSelectedModel(model.name);
+                            setSelectedId(model.power);
+                            setErreurModele(false); // une puissance est choisie : l'erreur disparaît
+                          }}
                         >
                           {model.power}
                           {product.category === "Variateurs solaires"
@@ -103,6 +120,9 @@ export default function ProductCard({ product }: { product: Product }) {
                       );
                     })}
                   </div>
+                  {erreurModele && (
+                    <MessageErreur id={idErreur} message="Veuillez choisir un modèle." />
+                  )}
                 </div>
               ) : null}
 
@@ -241,7 +261,7 @@ export default function ProductCard({ product }: { product: Product }) {
               <h3 className="font-serif text-[19.5px] font-medium mb-3 leading-snug text-(--ink)">
                 {product.title}
               </h3>
-              <p className="text-[13.5px] text-slate-custom leading-relaxed mb-4.5">
+              <p className="text-[13.5px] text-slate-custom leading-relaxed mb-4.5 sm:text-justify hyphens-auto">
                 {product.description}
               </p>
 
@@ -282,19 +302,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </>
         )}
       </article>
-      {showToast && (
-        <div
-          className={`fixed left-1/2 bottom-7 z-100 flex max-w-[calc(100vw-32px)] items-center gap-2.5 rounded-full bg-(--forest-deep) px-5 py-3.25 text-[14px] font-medium text-(--cream) shadow-[0_18px_36px_-14px_rgba(14,53,85,0.6)] pointer-events-none transition-all duration-250ms ${
-            showToast
-              ? "opacity-100 translate-x-[-50%] translate-y-0"
-              : "opacity-0 translate-x-[-50%] translate-y-4"
-          }`}
-        >
-          <ToastIcon />
-          {`Succès ! ${quantity} unité(s) de "${selectedModel}" ajoutée(s) au
-          panier.`}
-        </div>
-      )}
+      <Toast message={message} visible={visible} />
     </>
   );
 }

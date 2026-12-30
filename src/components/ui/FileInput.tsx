@@ -1,20 +1,25 @@
 import { ChangeEvent } from "react";
+import MessageErreur from "@/components/ui/MessageErreur";
 
 interface FileInputProps {
   label: string;
+  name: string; // le nom du champ dans formData (ex : "aTitreFile"), sert aussi d'identifiant
   required?: boolean;
   files: File[] | null;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   onRemove: (index: number) => void;
+  erreur?: string; // le message d'erreur, affiché sous le champ (facultatif)
 }
 
 // Champ de fichiers : on peut en choisir plusieurs et les supprimer un par un
 const FileInput = ({
   label,
+  name,
   required = false,
   files,
   onChange,
   onRemove,
+  erreur,
 }: FileInputProps) => {
   const filesArray = files ?? [];
   const hasFile = filesArray.length > 0;
@@ -26,14 +31,18 @@ const FileInput = ({
 
   return (
     <div>
-      <label className="block text-xs font-semibold text-(--ink) mb-2">
+      <label htmlFor={name} className="block text-xs font-semibold text-(--ink) mb-2">
         {label}
       </label>
       <label
-        className={`flex items-center gap-3 border rounded-lg p-3.5 cursor-pointer transition-all ${
+        // relative : garde l'input invisible (sr-only) à l'intérieur de la zone
+        // has-focus-visible : contour visible quand on arrive sur la zone au clavier
+        className={`relative flex items-center gap-3 border rounded-lg p-3.5 cursor-pointer transition-all has-focus-visible:ring-3 has-focus-visible:ring-(--forest)/15 ${
           hasFile
             ? "border-(--forest) bg-(--sage)"
-            : "border-dashed border-(--line) bg-(--cream) hover:border-(--forest)-soft"
+            : erreur
+              ? "border-dashed border-(--terracotta) bg-(--cream)"
+              : "border-dashed border-(--line) bg-(--cream) hover:border-(--forest)-soft"
         }`}
       >
         <svg
@@ -52,15 +61,20 @@ const FileInput = ({
           {text}
         </span>
 
+        {/* sr-only (et non hidden) : l'input reste atteignable au clavier, et on peut y placer le curseur */}
         <input
+          id={name}
           type="file"
           accept=".pdf,.jpg,.jpeg,.png"
           required={required}
           multiple
           onChange={onChange}
-          className="hidden"
+          aria-invalid={Boolean(erreur)}
+          aria-describedby={erreur ? `${name}-erreur` : undefined}
+          className="sr-only"
         />
       </label>
+      {erreur && <MessageErreur id={`${name}-erreur`} message={erreur} />}
 
       {/* La liste des fichiers, avec un bouton pour supprimer chacun */}
       {hasFile && (

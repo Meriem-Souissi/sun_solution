@@ -3,10 +3,12 @@ import FileInput from "@/components/ui/FileInput";
 import RadioGroup from "@/components/ui/RadioGroup";
 import SelectField from "@/components/ui/SelectField";
 import TextField from "@/components/ui/TextField";
-import { FormState } from "@/types/devis";
+import { FormState } from "@/types/etude";
+import type { ErreursEtude } from "../validation";
 
 type EtapeAutoproductionProps = {
-  formData: FormState; // les réponses, gardées dans DevisForm
+  formData: FormState; // les réponses, gardées dans EtudeForm
+  erreurs: ErreursEtude; // une erreur par champ, affichée sous le champ
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
   handleFileChange: (
     key: keyof FormState,
@@ -18,6 +20,7 @@ type EtapeAutoproductionProps = {
 // Étape 2 (autoproduction) : le site, puis la basse ou la moyenne tension
 const EtapeAutoproduction = ({
   formData,
+  erreurs,
   handleChange,
   handleFileChange,
   supprimerFichier,
@@ -46,6 +49,7 @@ const EtapeAutoproduction = ({
         <TextField
           label="Site d'implantation *"
           name="pSite"
+          erreur={erreurs.pSite}
           placeholder="Localisation du site"
           value={formData.pSite}
           onChange={handleChange}
@@ -53,6 +57,7 @@ const EtapeAutoproduction = ({
         <TextField
           label="Référence *"
           name="pReference"
+          erreur={erreurs.pReference}
           placeholder="Référence"
           value={formData.pReference}
           onChange={handleChange}
@@ -72,14 +77,18 @@ const EtapeAutoproduction = ({
             <FileInput
               label="Le compteur *"
               required={true}
+              name="btCompteurFile"
               files={formData.btCompteurFile}
+              erreur={erreurs.btCompteurFile}
               onChange={(e) => handleFileChange("btCompteurFile", e)}
               onRemove={(index) => supprimerFichier("btCompteurFile", index)}
             />
             <FileInput
               label="Le disjoncteur *"
               required={true}
+              name="btDisjoncteurFile"
               files={formData.btDisjoncteurFile}
+              erreur={erreurs.btDisjoncteurFile}
               onChange={(e) => handleFileChange("btDisjoncteurFile", e)}
               onRemove={(index) => supprimerFichier("btDisjoncteurFile", index)}
             />
@@ -99,6 +108,7 @@ const EtapeAutoproduction = ({
               <SelectField
                 label="Secteur d'activité *"
                 name="mtSecteur"
+                erreur={erreurs.mtSecteur}
                 value={formData.mtSecteur}
                 options={["Industrie", "Hôtel", "Autre à spécifier"]}
                 onChange={handleChange}
@@ -107,6 +117,7 @@ const EtapeAutoproduction = ({
                 <div className="mt-4">
                   <TextField
                     name="mtSecteurSpecified"
+                    erreur={erreurs.mtSecteurSpecified}
                     placeholder="Ex : agroalimentaire, textile..."
                     value={formData.mtSecteurSpecified}
                     onChange={handleChange}
@@ -117,6 +128,7 @@ const EtapeAutoproduction = ({
             <TextField
               label="Consommation annuelle d'électricité *"
               name="mtConso"
+              erreur={erreurs.mtConso}
               placeholder="Ex : 1 200 kWh/an"
               value={formData.mtConso}
               onChange={handleChange}
@@ -126,7 +138,9 @@ const EtapeAutoproduction = ({
           <FileInput
             label="Les 12 dernières factures *"
             required={true}
+            name="mtFacturesFiles"
             files={formData.mtFacturesFiles}
+            erreur={erreurs.mtFacturesFiles}
             onChange={(e) => handleFileChange("mtFacturesFiles", e)}
             onRemove={(index) => supprimerFichier("mtFacturesFiles", index)}
           />
@@ -148,7 +162,9 @@ const EtapeAutoproduction = ({
               <FileInput
                 label="La courbe de charge *"
                 required
+                name="mtCourbeFile"
                 files={formData.mtCourbeFile}
+                erreur={erreurs.mtCourbeFile}
                 onChange={(e) => handleFileChange("mtCourbeFile", e)}
                 onRemove={(index) => supprimerFichier("mtCourbeFile", index)}
               />
@@ -159,6 +175,7 @@ const EtapeAutoproduction = ({
             <TextField
               label="Puissance souscrite *"
               name="mtPuissance"
+              erreur={erreurs.mtPuissance}
               placeholder="Ex : 500 kVA"
               value={formData.mtPuissance}
               onChange={handleChange}
@@ -166,6 +183,7 @@ const EtapeAutoproduction = ({
             <SelectField
               label="Horaire de fonctionnement *"
               name="mtHoraire"
+              erreur={erreurs.mtHoraire}
               value={formData.mtHoraire}
               options={[
                 "De jour (6h - 18h)",
@@ -211,6 +229,7 @@ const EtapeAutoproduction = ({
               <TextField
                 label="Surface de toiture *"
                 name="mtSuperficieToiture"
+                erreur={erreurs.mtSuperficieToiture}
                 placeholder="Votre surface de toiture (m²)"
                 value={formData.mtSuperficieToiture}
                 onChange={handleChange}
@@ -218,6 +237,7 @@ const EtapeAutoproduction = ({
               <TextField
                 label="Surface de terrain *"
                 name="mtSuperficieTerrain"
+                erreur={erreurs.mtSuperficieTerrain}
                 placeholder="Votre surface de terrain (m²)"
                 value={formData.mtSuperficieTerrain}
                 onChange={handleChange}

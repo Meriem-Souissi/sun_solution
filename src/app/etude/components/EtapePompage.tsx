@@ -1,21 +1,24 @@
 import { ChangeEvent } from "react";
 import SelectField from "@/components/ui/SelectField";
 import TextField from "@/components/ui/TextField";
-import { TYPES_CULTURE } from "@/data/formDevis";
-import { FormState } from "@/types/devis";
+import { TYPES_CULTURE } from "@/data/formEtude";
+import { FormState } from "@/types/etude";
+import type { ErreursEtude } from "../validation";
 
 type EtapePompageProps = {
-  formData: FormState; // les réponses, gardées dans DevisForm
+  formData: FormState; // les réponses, gardées dans EtudeForm
+  erreurs: ErreursEtude; // une erreur par champ, affichée sous le champ
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 
 // Étape 2 (pompage) : la moto pompe, l'espace des modules et la culture
-const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
+const EtapePompage = ({ formData, erreurs, handleChange }: EtapePompageProps) => {
   return (
     <div className="space-y-4">
       <TextField
         label="Puissance de la moto pompe *"
         name="pPuissanceMoteur"
+        erreur={erreurs.pPuissanceMoteur}
         placeholder="En chevaux (HP)"
         value={formData.pPuissanceMoteur}
         onChange={handleChange}
@@ -24,6 +27,7 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
       <TextField
         label="Niveau de l'eau HMT *"
         name="pWaterLevel"
+        erreur={erreurs.pWaterLevel}
         placeholder="Ex: 2m"
         value={formData.pWaterLevel}
         onChange={handleChange}
@@ -32,6 +36,7 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
       <TextField
         label="Site d'implantation *"
         name="pSiteImplantation"
+        erreur={erreurs.pSiteImplantation}
         placeholder="Localisation ..."
         value={formData.pSiteImplantation}
         onChange={handleChange}
@@ -42,6 +47,7 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
         <SelectField
           label="Espace pour la fixation des modules *"
           name="pEspaceModules"
+          erreur={erreurs.pEspaceModules}
           placeholder="Choisir ..."
           value={formData.pEspaceModules}
           options={["Au sol", "Sur toiture", "Autre à spécifier"]}
@@ -51,6 +57,7 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
           <div className="mt-4">
             <TextField
               name="pEspaceModulesSpecifier"
+              erreur={erreurs.pEspaceModulesSpecifier}
               placeholder="Spécifier l'espace pour fixation des modules"
               value={formData.pEspaceModulesSpecifier}
               onChange={handleChange}
@@ -64,6 +71,7 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
         <SelectField
           label="Type de culture *"
           name="pTypesCulture"
+          erreur={erreurs.pTypesCulture}
           placeholder="Sélectionnez le type de culture"
           value={formData.pTypesCulture}
           options={TYPES_CULTURE}
@@ -73,6 +81,7 @@ const EtapePompage = ({ formData, handleChange }: EtapePompageProps) => {
           <div className="mt-4">
             <TextField
               name="pTypesCultureSpecifier"
+              erreur={erreurs.pTypesCultureSpecifier}
               placeholder="Spécifier votre type de culture"
               value={formData.pTypesCultureSpecifier}
               onChange={handleChange}

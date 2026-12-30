@@ -35,7 +35,7 @@ const TrustBar = () => {
             <h3 className="font-serif text-base font-medium text-(--ink)">
               {el.title}
             </h3>
-            <p className="text-[13.5px] text-(--slate) leading-normal">
+            <p className="text-[13.5px] text-(--slate) leading-normal sm:text-justify hyphens-auto">
               {el.descreption}
             </p>
           </div>

@@ -4,8 +4,6 @@ import React from "react";
 
 const BandImage = () => {
   const infoTab = [
-    { number: "+X", desc: "installations réalisées" },
-    { number: "xx MW", desc: "puissance cumulée" },
     { number: "8 ans", desc: "d'expérience terrain" },
     { number: "98%", desc: "clients satisfaits" },
   ];
