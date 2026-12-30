@@ -1,11 +1,18 @@
+import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import { lireCataloguePageEnCache, modelesDuCalculateur } from "@/lib/catalogue";
 import BatteryCompatibility from "./components/BatteryCompatibility";
 import BatteryOrderSection from "./components/BatteryOrderSection";
 
-export default function SimulatorPage() {
+// Calculateur batterie : les modèles viennent du catalogue de l'admin (cache d'1 minute).
+export default async function SimulatorPage() {
+  const catalogue = await lireCataloguePageEnCache();
+  const modeles = catalogue ? modelesDuCalculateur(catalogue, "batterie") : [];
+  if (modeles.length === 0) return <CatalogueIndisponible />; // catalogue indisponible, ou aucune batterie en ligne
+
   return (
     <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">
-      <BatteryCompatibility />
-      <BatteryOrderSection />
+      <BatteryCompatibility battery_models={modeles} />
+      <BatteryOrderSection battery_models={modeles} />
     </div>
   );
 }

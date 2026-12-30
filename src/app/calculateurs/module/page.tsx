@@ -1,12 +1,19 @@
+import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import { lireCataloguePageEnCache, modelesDuCalculateur } from "@/lib/catalogue";
 import PanelCompatibility from "./components/PanelCompatibility";
 import PanelOrderSection from "./components/PanelOrderSection";
 
-const SolarCalculator = () => {
+// Calculateur module : le panneau et les modèles viennent du catalogue de l'admin (cache d'1 minute).
+export default async function SimulatorPage() {
+  const catalogue = await lireCataloguePageEnCache();
+  const modeles = catalogue ? modelesDuCalculateur(catalogue, "module") : [];
+  if (modeles.length === 0) return <CatalogueIndisponible />; // catalogue indisponible, ou aucun module en ligne
+
   return (
     <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">
-      <PanelCompatibility />
-      <PanelOrderSection />
+      {/* Le calcul utilise le premier module du catalogue (sa puissance en Wc) */}
+      <PanelCompatibility panneau={modeles[0]} />
+      <PanelOrderSection panel_models={modeles} />
     </div>
   );
-};
-export default SolarCalculator;
+}

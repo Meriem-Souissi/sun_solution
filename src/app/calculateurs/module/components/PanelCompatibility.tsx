@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { ProductModel } from "@/types/product";
 
-const PANEL_POWER_WATT = 550;
-
-const PanelCompatibility = () => {
+// Le panneau utilisé pour le calcul : le module du catalogue de l'admin (sa puissance en Wc)
+const PanelCompatibility = ({ panneau }: { panneau: ProductModel }) => {
+  const puissancePanneau = panneau.power; // en Wc (ex. 550)
   const [kwcInput, setKwcInput] = useState<string>("");
 
   // Convertit la valeur saisie en nombre valide
@@ -16,17 +17,17 @@ const PanelCompatibility = () => {
   // Calcul du nombre de modules requis (arrondi à l'entier supérieur)
   const panelCount = useMemo(() => {
     if (numericKwc <= 0) return 0;
-    return Math.ceil((numericKwc * 1000) / PANEL_POWER_WATT - 1e-9);
-  }, [numericKwc]);
+    return Math.ceil((numericKwc * 1000) / puissancePanneau - 1e-9);
+  }, [numericKwc, puissancePanneau]);
 
   // Calcul de la puissance totale estimée
   const estimatedPower = useMemo(() => {
-    const totalKwc = (panelCount * PANEL_POWER_WATT) / 1000;
+    const totalKwc = (panelCount * puissancePanneau) / 1000;
     return new Intl.NumberFormat("fr-FR", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(totalKwc);
-  }, [panelCount]);
+  }, [panelCount, puissancePanneau]);
 
   // Accepte seulement un nombre en cours de saisie : chiffres, avec au plus une virgule ou un point (ex. 12,5)
   const handleChange = (valeur: string) => {
@@ -89,8 +90,8 @@ const PanelCompatibility = () => {
       </dl>
 
       <p className="mt-4.5 text-[12.5px] text-(--slate-custom) leading-normal sm:text-justify hyphens-auto">
-        Calcul basé sur des modules de 550 W (JONSOL JSM144-550). Estimation
-        indicative, sujette à étude technique.
+        Calcul basé sur des modules de {panneau.power} Wc ({panneau.name}).
+        Estimation indicative, sujette à étude technique.
       </p>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductModel } from "@/types/product";
 import ArrowIcon from "@/components/icons/ArrowIcon";
 import BlueButton from "@/components/ui/BlueButton";
 import React, { useState } from "react";
@@ -9,13 +10,6 @@ const INVERTER_POWER = [
   { name: "5 - 6 kW", value: 10 },
   { name: "6 - 10 kW", value: 15 },
   { name: "10 - 15 kW", value: 20 },
-];
-
-const BATTERY_MODELS = [
-  { name: "Huawei LUNA2000 (5 kW)", power: 5 },
-  { name: "Huawei LUNA2000 (10 kW)", power: 10 },
-  { name: "Huawei LUNA2000 (15 kW)", power: 15 },
-  { name: "Huawei LUNA2000 (20 kW)", power: 20 },
 ];
 
 // Vérifie si la batterie choisie est compatible avec la puissance de l'onduleur.
@@ -62,7 +56,8 @@ const RESULTAT_INITIAL = {
   state: "pending",
 };
 
-const BatteryCompatibility = () => {
+// Les modèles viennent du catalogue de l'admin (lus par la page, cache d'1 minute)
+const BatteryCompatibility = ({ battery_models }: { battery_models: ProductModel[] }) => {
   const [inverterPower, setInverterPower] = useState<string>("");
   const [selectedBattery, setSelectedBattery] = useState<string>("");
   const [batteryPower, setBatteryPower] = useState<string>("");
@@ -75,7 +70,7 @@ const BatteryCompatibility = () => {
     const value = e.target.value;
     setSelectedBattery(value);
 
-    const found = BATTERY_MODELS.find((item) => item.name === value);
+    const found = battery_models.find((item) => item.name === value);
     if (found) {
       setBatteryPower(found.power.toString());
     } else {
@@ -147,7 +142,7 @@ const BatteryCompatibility = () => {
           className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
         >
           <option value="">Sélectionnez un modèle</option>
-          {BATTERY_MODELS.map((model, index) => (
+          {battery_models.map((model, index) => (
             <option key={index} value={model.name}>
               {model.name}
             </option>

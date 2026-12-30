@@ -1,8 +1,20 @@
 import type { NextConfig } from "next";
 
+// Compte Cloudinary de l'admin (même valeur que dans le .env de l'admin).
+// Les nouvelles images de produits envoyées depuis l'admin y sont rangées.
+const compteCloudinary = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+
+  images: {
+    // next/image n'affiche une image externe que si son adresse est autorisée ici.
+    // On autorise SEULEMENT les images du compte Cloudinary de l'admin.
+    remotePatterns: compteCloudinary
+      ? [new URL(`https://res.cloudinary.com/${compteCloudinary}/image/upload/**`)]
+      : [],
+  },
 
   experimental: {
     serverActions: {

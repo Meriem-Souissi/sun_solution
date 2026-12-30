@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PRODUCTS } from "@/data/products";
+import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import { lireCataloguePageEnCache } from "@/lib/catalogue";
 import ProductCard from "./components/ProductCard";
 import TrustBar from "./components/TrustBar";
 
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
     "Modules photovoltaïques, onduleurs, batteries de stockage et variateurs certifiés, compatibles STEG. Fiches techniques et calculateurs de compatibilité.",
 };
 
-const Products = () => {
+// Les produits viennent de l'admin (produits en ligne, dans l'ordre de l'admin, cache d'1 minute)
+const Products = async () => {
+  const catalogue = await lireCataloguePageEnCache(); // null = catalogue indisponible
   return (
     <div className="bg-(--cream) min-h-screen text-(--ink)">
       {/* SECTION NOS ÉQUIPEMENTS */}
@@ -36,11 +39,15 @@ const Products = () => {
         {/* PRODUITS GRID */}
         <section className="pt-6 pb-28">
           <div className="max-w-[1160px] mx-auto px-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
-              {PRODUCTS.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            {catalogue ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
+                {catalogue.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <CatalogueIndisponible />
+            )}
           </div>
         </section>
       </section>

@@ -1,14 +1,30 @@
-import { Suspense } from "react";
-import CalculatorContent from "./components/CalculatorContent";
-import Chargement from "@/app/loading";
+import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import { lireCatalogue } from "@/lib/catalogue";
+import InverterCompatibility from "./components/InverterCompatibility";
+import InverterOrderSection from "./components/InverterOrderSection";
 
-export const dynamic = "force-dynamic";
+// Calculateur onduleur : ouvert depuis une carte de /equipements (« ?equipement=<id du produit> »).
+// Les modèles viennent du catalogue de l'admin (cache d'1 minute).
+export default async function SimulatorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
+}) {
+  const { equipement } = await searchParams;
+  // Page calculée à chaque visite (à cause de « ?equipement= ») : pas de page en cache à garder.
+  // Le cache de la demande à l'admin garde la dernière bonne réponse ; null = jamais reçue.
+  const catalogue = await lireCatalogue();
+  if (!catalogue) return <CatalogueIndisponible />;
 
-export default function SimulatorPage() {
+  // Le produit demandé s'il est bien un onduleur en ligne, sinon le premier onduleur du catalogue
+  const onduleurs = catalogue.filter((p) => p.calculator === "/calculateurs/onduleur");
+  const produit = onduleurs.find((p) => p.id === equipement) ?? onduleurs[0];
+  if (!produit) return <CatalogueIndisponible />; // aucun onduleur en ligne
+
   return (
-    // Pendant l'attente : le même squelette que les autres pages (et non un simple texte)
-    <Suspense fallback={<Chargement />}>
-      <CalculatorContent />
-    </Suspense>
+    <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">
+      <InverterCompatibility inverter_models={produit.models} />
+      <InverterOrderSection inverter_models={produit.models} />
+    </div>
   );
 }

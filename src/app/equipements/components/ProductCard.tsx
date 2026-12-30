@@ -113,11 +113,7 @@ export default function ProductCard({ product }: { product: Product }) {
                           }}
                         >
                           {model.power}
-                          {product.category === "Variateurs solaires"
-                            ? "HP"
-                            : product.category === "Modules solaires"
-                              ? "Wc"
-                              : "kW"}
+                          {product.unit /* unité choisie dans l'admin : Wc, kW ou HP */}
                         </button>
                       );
                     })}
@@ -293,15 +289,18 @@ export default function ProductCard({ product }: { product: Product }) {
 
               {/* Boutons d'actions */}
               <div className="flex flex-col gap-2.5">
-                <Link
-                  href={product.techSheetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-full font-semibold text-[13.5px] text-(--forest) border border-(--line) bg-(--cream) hover:border-(--forest) hover:bg-(--sage) transition-colors"
-                >
-                  <DownloadIcon />
-                  <span>Fiche technique</span>
-                </Link>
+                {/* Fiche technique : seulement si le produit en a une */}
+                {product.techSheetUrl && (
+                  <Link
+                    href={product.techSheetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-full font-semibold text-[13.5px] text-(--forest) border border-(--line) bg-(--cream) hover:border-(--forest) hover:bg-(--sage) transition-colors"
+                  >
+                    <DownloadIcon />
+                    <span>Fiche technique</span>
+                  </Link>
+                )}
               </div>
             </div>
           </>

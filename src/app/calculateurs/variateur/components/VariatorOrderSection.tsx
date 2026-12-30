@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductModel } from "@/types/product";
 import PanierIcon from "@/components/icons/PanierIcon";
 import { ajouterAuPanier } from "@/lib/panier";
 import Toast from "@/components/ui/Toast";
@@ -7,21 +8,8 @@ import MessageErreur from "@/components/ui/MessageErreur";
 import { useToast } from "@/hooks/useToast";
 import { useRef, useState } from "react";
 
-const VARIATOR_MODELS = [
-  { name: "INVT GD100-PV (5 HP)", power: 5 },
-  { name: "INVT GD100-PV (7.5 HP)", power: 7.5 },
-  { name: "INVT GD100-PV (10 HP)", power: 10 },
-  { name: "INVT GD100-PV (15 HP)", power: 15 },
-  { name: "INVT GD100-PV (20 HP)", power: 20 },
-  { name: "INVT GD100-PV (25 HP)", power: 25 },
-  { name: "INVT GD100-PV (30 HP)", power: 30 },
-  { name: "INVT GD100-PV (35 HP)", power: 35 },
-  { name: "INVT GD100-PV (40 HP)", power: 40 },
-  { name: "INVT GD100-PV (45 HP)", power: 45 },
-  { name: "INVT GD100-PV (50 HP)", power: 50 },
-];
-
-const VariatorOrderSection = () => {
+// Les modèles viennent du catalogue de l'admin (lus par la page, cache d'1 minute)
+const VariatorOrderSection = ({ variator_models }: { variator_models: ProductModel[] }) => {
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
   const { message, visible, afficher } = useToast(); // message de confirmation
@@ -79,7 +67,7 @@ const VariatorOrderSection = () => {
           className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23144870\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M6 9l6 6 6-6\'/></svg>')] bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12 aria-invalid:border-(--terracotta) aria-invalid:focus:border-(--terracotta) aria-invalid:focus:ring-(--terracotta)/10"
         >
           <option value="">Sélectionnez un modèle</option>
-          {VARIATOR_MODELS.map((model, idx) => (
+          {variator_models.map((model, idx) => (
             <option key={idx} value={model.name}>
               {model.name}
             </option>

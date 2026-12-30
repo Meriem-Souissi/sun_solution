@@ -1,14 +1,14 @@
 "use client";
 import React, { useRef, useState } from "react";
+import { ProductModel } from "@/types/product";
 import PanierIcon from "@/components/icons/PanierIcon";
 import { ajouterAuPanier } from "@/lib/panier";
 import Toast from "@/components/ui/Toast";
 import MessageErreur from "@/components/ui/MessageErreur";
 import { useToast } from "@/hooks/useToast";
 
-const panel_models = [{ name: "JONSOL 550 Wc" }];
-
-const PanelOrderSection = () => {
+// Les modèles viennent du catalogue de l'admin (lus par la page, cache d'1 minute)
+const PanelOrderSection = ({ panel_models }: { panel_models: ProductModel[] }) => {
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
   const { message, visible, afficher } = useToast(); // message de confirmation
