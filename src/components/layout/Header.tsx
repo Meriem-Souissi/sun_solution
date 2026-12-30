@@ -78,7 +78,7 @@ export default function Navbar() {
               {displayCount}
             </span>
           </Link>
-          <Link href="/devis" className="hidden md:block">
+          <Link href="/etude" className="hidden md:block">
             <BlueButton icon={<ArrowIcon />}>Demander une étude</BlueButton>
           </Link>
           <button
@@ -104,7 +104,7 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
-            <Link href="/devis">
+            <Link href="/etude">
               <BlueButton
                 icon={<ArrowIcon />}
                 className="my-3.75"

@@ -1,13 +1,13 @@
 import { ChangeEvent } from "react";
 import SelectField from "@/components/ui/SelectField";
 import TextField from "@/components/ui/TextField";
-import { TYPES_CULTURE } from "@/data/formDevis";
-import { FormState } from "@/types/devis";
-import type { ErreursDevis } from "../validation";
+import { TYPES_CULTURE } from "@/data/formEtude";
+import { FormState } from "@/types/etude";
+import type { ErreursEtude } from "../validation";
 
 type EtapePompageProps = {
-  formData: FormState; // les réponses, gardées dans DevisForm
-  erreurs: ErreursDevis; // une erreur par champ, affichée sous le champ
+  formData: FormState; // les réponses, gardées dans EtudeForm
+  erreurs: ErreursEtude; // une erreur par champ, affichée sous le champ
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 

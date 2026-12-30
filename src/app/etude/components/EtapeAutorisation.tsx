@@ -1,12 +1,12 @@
 import { ChangeEvent } from "react";
 import FileInput from "@/components/ui/FileInput";
 import TextField from "@/components/ui/TextField";
-import { FormState } from "@/types/devis";
-import type { ErreursDevis } from "../validation";
+import { FormState } from "@/types/etude";
+import type { ErreursEtude } from "../validation";
 
 type EtapeAutorisationProps = {
-  formData: FormState; // les réponses, gardées dans DevisForm
-  erreurs: ErreursDevis; // une erreur par champ, affichée sous le champ
+  formData: FormState; // les réponses, gardées dans EtudeForm
+  erreurs: ErreursEtude; // une erreur par champ, affichée sous le champ
   handleChange: (e: ChangeEvent<HTMLInputElement>) => void;
   handleFileChange: (
     key: keyof FormState,

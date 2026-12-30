@@ -8,9 +8,9 @@ import EtapeClient from "./EtapeClient";
 import EtapeDimensions from "./EtapeDimensions";
 import EtapePompage from "./EtapePompage";
 import StepIndicator from "./StepIndicator";
-import { troisEtagesPossible, validerEtape, type ErreursDevis } from "../validation";
-import { FORM_INITIAL } from "@/data/formDevis";
-import { FormState } from "@/types/devis";
+import { troisEtagesPossible, validerEtape, type ErreursEtude } from "../validation";
+import { FORM_INITIAL } from "@/data/formEtude";
+import { FormState } from "@/types/etude";
 
 // Champs qui apparaissent selon un choix : quand le choix change,
 // leurs erreurs sont effacées aussi (sinon elles réapparaîtraient avec le champ)
@@ -23,13 +23,13 @@ const CHAMPS_LIES: Partial<Record<keyof FormState, (keyof FormState)[]>> = {
   roofType: ["roofTypeSpecified"],
 };
 
-// Le formulaire de devis : garde les réponses et gère les 3 étapes
-const DevisForm = () => {
+// Le formulaire d'étude : garde les réponses et gère les 3 étapes
+const EtudeForm = () => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [submitted, setSubmitted] = useState<boolean>(false);
 
   const [formData, setFormData] = useState(FORM_INITIAL);
-  const [erreurs, setErreurs] = useState<ErreursDevis>({}); // une erreur par champ
+  const [erreurs, setErreurs] = useState<ErreursEtude>({}); // une erreur par champ
 
   // Efface l'erreur d'un champ modifié : son message disparaît dès qu'on le corrige
   const effacerErreur = (key: keyof FormState) => {
@@ -249,4 +249,4 @@ const DevisForm = () => {
   );
 };
 
-export default DevisForm;
+export default EtudeForm;

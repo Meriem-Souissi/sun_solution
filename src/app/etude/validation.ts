@@ -1,4 +1,4 @@
-import { FormState } from "@/types/devis";
+import { FormState } from "@/types/etude";
 import { erreurEmail, erreurTelephone } from "@/lib/coordonnees";
 
 // Le choix des listes qui affiche un champ à préciser
@@ -10,7 +10,7 @@ const CHOISIR = "Choisissez une option.";
 const FICHIER = "Ajoutez au moins un fichier.";
 
 // Une erreur par champ : { tel: "Numéro de téléphone invalide." }. Vide = tout est bon.
-export type ErreursDevis = Partial<Record<keyof FormState, string>>;
+export type ErreursEtude = Partial<Record<keyof FormState, string>>;
 
 // "Trois étages" est proposé seulement en pompage,
 // ou en autoproduction avec la moyenne tension
@@ -24,9 +24,9 @@ export const troisEtagesPossible = (formData: FormState): boolean =>
 export const validerEtape = (
   step: 1 | 2 | 3,
   formData: FormState,
-): ErreursDevis => {
+): ErreursEtude => {
   const { clientType, projectType, tensionType } = formData;
-  const erreurs: ErreursDevis = {};
+  const erreurs: ErreursEtude = {};
 
   // Petites aides : un texte vide (espaces seuls compris), une liste sans choix, aucun fichier
   const texte = (champ: keyof FormState, message = OBLIGATOIRE) => {

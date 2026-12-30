@@ -37,7 +37,7 @@ export default function NotFound() {
             <ArrowIcon />
           </Link>
           <Link
-            href="/devis"
+            href="/etude"
             className="inline-flex items-center rounded-full border border-(--line) px-6 py-4 text-sm font-semibold text-(--ink) transition-colors hover:border-(--forest) hover:bg-(--forest)/5"
           >
             Demander une étude

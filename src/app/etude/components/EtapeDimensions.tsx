@@ -2,12 +2,12 @@ import { ChangeEvent } from "react";
 import RadioGroup from "@/components/ui/RadioGroup";
 import SelectField from "@/components/ui/SelectField";
 import TextField from "@/components/ui/TextField";
-import { FormState } from "@/types/devis";
-import { troisEtagesPossible, type ErreursDevis } from "../validation";
+import { FormState } from "@/types/etude";
+import { troisEtagesPossible, type ErreursEtude } from "../validation";
 
 type EtapeDimensionsProps = {
-  formData: FormState; // les réponses, gardées dans DevisForm
-  erreurs: ErreursDevis; // une erreur par champ, affichée sous le champ
+  formData: FormState; // les réponses, gardées dans EtudeForm
+  erreurs: ErreursEtude; // une erreur par champ, affichée sous le champ
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 
