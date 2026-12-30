@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { envoyerMessageContact } from "@/app/actions/contact";
+import { ERREUR_GENERALE } from "@/lib/messagesEnvoi";
 import BigCheckIcon from "../icons/BigCheckIcon";
 import BlueButton from "../ui/BlueButton";
 import ContactInfos from "../ui/ContactInfos";
@@ -104,9 +105,17 @@ const ContactSection = () => {
     // --- 2. Envoi à l'admin ---
     verrouEnvoi.current = true;
     setEnvoiEnCours(true);
-    const resultat = await envoyerMessageContact(donnees, Date.now() - debut.current);
-    verrouEnvoi.current = false;
-    setEnvoiEnCours(false);
+    let resultat: Awaited<ReturnType<typeof envoyerMessageContact>>;
+    try {
+      resultat = await envoyerMessageContact(donnees, Date.now() - debut.current);
+    } catch {
+      // Le site lui-même n'a pas pu recevoir l'envoi (connexion coupée, site en redémarrage…)
+      resultat = { ok: false, erreur: ERREUR_GENERALE };
+    } finally {
+      // Toujours déverrouiller, même après une erreur : le visiteur peut réessayer
+      verrouEnvoi.current = false;
+      setEnvoiEnCours(false);
+    }
 
     if (resultat.ok) {
       setSubmitted(true);

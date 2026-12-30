@@ -9,6 +9,7 @@ import { CartItem } from "@/types/panier";
 import { enregistrerPanier } from "@/lib/panier";
 import { usePanier } from "@/hooks/usePanier";
 import MessageErreur from "@/components/ui/MessageErreur";
+import { ERREUR_GENERALE } from "@/lib/messagesEnvoi";
 import { verifierCommande, type ChampCommande, type ErreursCommande } from "./validation";
 
 // Identifiant du champ de chaque erreur (pour placer le curseur dans le premier champ à corriger)
@@ -142,16 +143,24 @@ export default function CartPage() {
     // --- 2. Envoi à l'admin ---
     verrouEnvoi.current = true;
     setEnvoiEnCours(true);
-    const resultat = await envoyerDemandePanier(
-      {
-        ...client,
-        lignes: articles.map((a) => ({ produit: a.nom, quantite: a.quantite })),
-        siteWeb,
-      },
-      Date.now() - debut.current,
-    );
-    verrouEnvoi.current = false;
-    setEnvoiEnCours(false);
+    let resultat: Awaited<ReturnType<typeof envoyerDemandePanier>>;
+    try {
+      resultat = await envoyerDemandePanier(
+        {
+          ...client,
+          lignes: articles.map((a) => ({ produit: a.nom, quantite: a.quantite })),
+          siteWeb,
+        },
+        Date.now() - debut.current,
+      );
+    } catch {
+      // Le site lui-même n'a pas pu recevoir l'envoi (connexion coupée, site en redémarrage…)
+      resultat = { ok: false, erreur: ERREUR_GENERALE };
+    } finally {
+      // Toujours déverrouiller, même après une erreur : le visiteur peut réessayer
+      verrouEnvoi.current = false;
+      setEnvoiEnCours(false);
+    }
 
     if (resultat.ok) {
       setOrderDone({ client, articles, reference: resultat.reference });
