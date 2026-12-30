@@ -6,7 +6,7 @@ import Toast from "@/components/ui/Toast";
 import MessageErreur from "@/components/ui/MessageErreur";
 import { useToast } from "@/hooks/useToast";
 
-const panel_models = [{ name: "JONSOL 550 W" }];
+const panel_models = [{ name: "JONSOL 550 Wc" }];
 
 const PanelOrderSection = () => {
   const [selectedModel, setSelectedModel] = useState<string>("");

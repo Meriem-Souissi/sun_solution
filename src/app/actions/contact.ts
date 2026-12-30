@@ -6,16 +6,9 @@
 
    Cette fonction tourne sur le serveur du site public (jamais dans le navigateur) :
    la clé secrète CLE_API_SITE_PUBLIC n'est donc jamais visible par le visiteur.
-
-   Variables du fichier .env.local :
-   - URL_ADMIN            adresse de l'admin (ex. http://localhost:3001)
-   - CLE_API_SITE_PUBLIC  la même clé que dans le .env de l'admin
+   L'envoi lui-même (adresse de l'admin, clé, IP, délai) : src/lib/envoiAdmin.ts
 ------------------------------------------------------------------ */
-import { headers } from "next/headers";
-
-const TELEPHONE = "+216 71 781 089";
-const ERREUR_GENERALE = `L'envoi est momentanément impossible. Réessayez dans quelques minutes ou appelez-nous au ${TELEPHONE}.`;
-const DELAI_MAX_MS = 10_000; // si l'admin ne répond pas en 10 s, on abandonne
+import { ERREUR_GENERALE, TELEPHONE, envoyerAAdmin } from "@/lib/envoiAdmin";
 
 export type ChampContact = "nom" | "telephone" | "email" | "adresse" | "message";
 
@@ -35,54 +28,29 @@ function champ(formData: FormData, nom: string) {
  * @param dureeMs   temps passé sur la page avant l'envoi (anti-robots)
  */
 export async function envoyerMessageContact(formData: FormData, dureeMs: number): Promise<ResultatContact> {
-  const urlAdmin = process.env.URL_ADMIN?.trim().replace(/\/+$/, "");
-  const cle = process.env.CLE_API_SITE_PUBLIC;
-  if (!urlAdmin || !cle) {
-    console.error("Formulaire de contact : URL_ADMIN ou CLE_API_SITE_PUBLIC manque dans .env.local");
-    return { ok: false, erreur: ERREUR_GENERALE };
-  }
+  const reponse = await envoyerAAdmin("/api/site/messages", {
+    nom: champ(formData, "nom"),
+    telephone: champ(formData, "telephone"),
+    email: champ(formData, "email"),
+    adresse: champ(formData, "adresse"),
+    message: champ(formData, "message"),
+    siteWeb: champ(formData, "siteWeb"), // pot de miel : vide pour un humain
+    dureeMs,
+  });
+  if (!reponse) return { ok: false, erreur: ERREUR_GENERALE }; // admin injoignable
 
-  // Adresse IP du visiteur : la première de « x-forwarded-for » (ajoutée par le serveur web).
-  // L'admin n'en garde qu'une empreinte, pour limiter le nombre de messages par visiteur.
-  const entetes = await headers();
-  const ip = entetes.get("x-forwarded-for")?.split(",")[0]?.trim() || entetes.get("x-real-ip") || "";
-
-  let reponse: Response;
-  try {
-    reponse = await fetch(`${urlAdmin}/api/site/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-cle-api": cle },
-      body: JSON.stringify({
-        nom: champ(formData, "nom"),
-        telephone: champ(formData, "telephone"),
-        email: champ(formData, "email"),
-        adresse: champ(formData, "adresse"),
-        message: champ(formData, "message"),
-        siteWeb: champ(formData, "siteWeb"), // pot de miel : vide pour un humain
-        dureeMs,
-        ip,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(DELAI_MAX_MS),
-    });
-  } catch (erreur) {
-    // Admin arrêté, injoignable ou trop lent
-    console.error("Formulaire de contact : l'admin ne répond pas.", erreur);
-    return { ok: false, erreur: ERREUR_GENERALE };
-  }
-
-  if (reponse.ok) return { ok: true };
+  if (reponse.statut >= 200 && reponse.statut < 300) return { ok: true };
 
   // Champs refusés par l'admin : on affiche l'erreur sous chaque champ
-  if (reponse.status === 422) {
-    const corps = await reponse.json().catch(() => null);
-    return { ok: false, erreur: "Certains champs sont à corriger.", erreurs: corps?.erreurs ?? {} };
+  if (reponse.statut === 422) {
+    const erreurs = (reponse.corps?.erreurs ?? {}) as Partial<Record<ChampContact, string>>;
+    return { ok: false, erreur: "Certains champs sont à corriger.", erreurs };
   }
-  if (reponse.status === 429) {
+  if (reponse.statut === 429) {
     return { ok: false, erreur: `Trop de messages envoyés. Réessayez plus tard ou appelez-nous au ${TELEPHONE}.` };
   }
 
   // 401 (mauvaise clé), 500, 503… : problème de notre côté, pas du visiteur
-  console.error(`Formulaire de contact : l'admin a répondu ${reponse.status}.`);
+  console.error(`Formulaire de contact : l'admin a répondu ${reponse.statut}.`);
   return { ok: false, erreur: ERREUR_GENERALE };
 }

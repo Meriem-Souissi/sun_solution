@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { envoyerDemandePanier } from "@/app/actions/devisPanier";
 import { PRODUCTS } from "@/data/products";
 import { CartItem } from "@/types/panier";
 import { enregistrerPanier } from "@/lib/panier";
@@ -36,10 +37,26 @@ const MAX_QTY = 10000;
 export default function CartPage() {
   const panierLu = usePanier(); // null tant que le panier n'est pas encore lu
   const panier = panierLu ?? [];
+  // Demande acceptée par l'admin : ce qu'on affiche dans le message de succès
   const [orderDone, setOrderDone] = useState<{
     client: OrderFormState;
     articles: CartItem[];
+    reference?: string; // « DP-2026-007 », donnée par l'admin
   } | null>(null);
+
+  // Envoi à l'admin
+  const [envoiEnCours, setEnvoiEnCours] = useState(false); // pour l'affichage (« Envoi… », bouton grisé)
+  // Verrou d'envoi : un useRef change TOUT DE SUITE, alors qu'un état React n'est mis à jour
+  // qu'au prochain affichage. Avec l'état seul, un double clic très rapide envoyait 2 fois.
+  const verrouEnvoi = useRef(false);
+  const [erreurGenerale, setErreurGenerale] = useState<string | null>(null); // admin injoignable, trop d'envois…
+  const [indisponibles, setIndisponibles] = useState<string[]>([]); // produits refusés par l'admin
+
+  // Heure d'affichage de la page : un robot envoie en moins de 3 s, un humain non
+  const debut = useRef(0);
+  useEffect(() => {
+    debut.current = Date.now();
+  }, []);
 
   // État de confirmation pour vider le panier en 2 temps
   const [isArmed, setIsArmed] = useState<boolean>(false);
@@ -93,33 +110,65 @@ export default function CartPage() {
     enregistrerPanier([]);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Place le curseur dans le premier champ en erreur. Renvoie true s'il y en a un.
+  const allerAuPremierChampEnErreur = (liste: ErreursCommande) => {
+    const premier = (Object.keys(ID_CHAMP) as ChampCommande[]).find((champ) => liste[champ]);
+    if (premier) document.getElementById(ID_CHAMP[premier])?.focus();
+    return Boolean(premier);
+  };
 
-    // Vérification : une erreur par champ, affichée sous le champ (plus d'alerte)
+  // 1. Vérification dans le navigateur (messages sous les champs)
+  // 2. Envoi à l'admin, qui revérifie tout, y compris chaque produit du panier.
+  // Le panier n'est vidé QUE si l'admin a accepté la demande.
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (verrouEnvoi.current) return; // un seul envoi à la fois (voir verrouEnvoi)
+
+    // Champ piège (invisible pour un humain), lu MAINTENANT : après un « await », e.currentTarget ne vaut plus rien
+    const siteWeb = (e.currentTarget.elements.namedItem("siteWeb") as HTMLInputElement | null)?.value ?? "";
+
+    // --- 1. Vérification avant l'envoi ---
     const nouvellesErreurs = verifierCommande(formData);
     setErreurs(nouvellesErreurs);
-    const premier = (Object.keys(ID_CHAMP) as ChampCommande[]).find(
-      (champ) => nouvellesErreurs[champ],
-    );
-    if (premier) {
-      document.getElementById(ID_CHAMP[premier])?.focus(); // curseur dans le premier champ à corriger
-      return;
-    }
+    setErreurGenerale(null);
+    setIndisponibles([]);
+    if (allerAuPremierChampEnErreur(nouvellesErreurs)) return;
     if (panier.length === 0) return;
 
-    const orderData = {
-      client: {
-        ...formData,
-        // Retrait en atelier : pas d'adresse (même si une adresse avait été tapée avant)
-        adresse: formData.reception === "livraison" ? formData.adresse : "",
-      },
-      articles: [...panier],
-    };
+    // Retrait en atelier : pas d'adresse (même si une adresse avait été tapée avant)
+    const client = { ...formData, adresse: formData.reception === "livraison" ? formData.adresse : "" };
+    const articles = [...panier];
 
-    // -> Point d'ancrage : Vous pouvez envoyer orderData à votre API ici (ex: fetch('/api/commander', ...))
-    setOrderDone(orderData);
-    enregistrerPanier([]);
+    // --- 2. Envoi à l'admin ---
+    verrouEnvoi.current = true;
+    setEnvoiEnCours(true);
+    const resultat = await envoyerDemandePanier(
+      {
+        ...client,
+        lignes: articles.map((a) => ({ produit: a.nom, quantite: a.quantite })),
+        siteWeb,
+      },
+      Date.now() - debut.current,
+    );
+    verrouEnvoi.current = false;
+    setEnvoiEnCours(false);
+
+    if (resultat.ok) {
+      setOrderDone({ client, articles, reference: resultat.reference });
+      enregistrerPanier([]);
+      return;
+    }
+
+    // Refusée : les champs et le panier sont gardés, le visiteur n'a rien à retaper
+    const erreursAdmin = resultat.erreurs ?? {};
+    setErreurs(erreursAdmin);
+    allerAuPremierChampEnErreur(erreursAdmin);
+    if (resultat.produitsIndisponibles && resultat.produitsIndisponibles.length > 0) {
+      // Produits refusés : signalés dans la liste (le message suit la liste, voir plus bas)
+      setIndisponibles(resultat.produitsIndisponibles);
+    } else {
+      setErreurGenerale(resultat.erreur);
+    }
   };
 
   const isPanel = (nom: string) => /module|jonsol/i.test(nom);
@@ -131,6 +180,12 @@ export default function CartPage() {
     );
 
   const totalArticles = panier.reduce((sum, it) => sum + it.quantite, 0);
+
+  // Un article refusé par l'admin (même nom, sans tenir compte des majuscules ni des espaces)
+  const estIndisponible = (nom: string) =>
+    indisponibles.some((n) => n.trim().toLowerCase() === nom.trim().toLowerCase());
+  // Les articles refusés encore dans le panier : le message disparaît quand ils sont tous retirés
+  const indisponiblesRestants = panier.filter((it) => estIndisponible(it.nom));
 
   if (panierLu === null) return null; // Panier pas encore lu (affichage sur le serveur)
 
@@ -175,7 +230,7 @@ export default function CartPage() {
                   </div>
 
                   <div>
-                    {panier.map((it) => {
+                    {panier.map((it, position) => {
                       const produit = produitDe(it.nom); // undefined si le nom n'existe plus dans le catalogue
                       return (
                         <article
@@ -242,6 +297,13 @@ export default function CartPage() {
                             <h3 className="font-serif font-medium text-[17.5px] text-(--ink) leading-[1.3]">
                               {it.nom}
                             </h3>
+                            {/* Produit refusé par l'admin (supprimé ou masqué du catalogue) */}
+                            {estIndisponible(it.nom) && (
+                              <MessageErreur
+                                id={`indisponible-${position}`} // la position : un nom de produit contient des espaces
+                                message="Ce produit n'est plus disponible : retirez-le du panier."
+                              />
+                            )}
                           </div>
 
                           <div className="flex items-center gap-[14px] max-[560px]:col-span-full max-[560px]:justify-between">
@@ -360,6 +422,15 @@ export default function CartPage() {
                 </p>
 
                 <form onSubmit={handleSubmit} noValidate>
+                  {/* Pot de miel : champ invisible pour les humains (hors écran, hors tabulation).
+                      Les robots remplissent tous les champs : s'il est rempli, l'admin ignore la demande. */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                    <label>
+                      Site web (ne pas remplir)
+                      <input name="siteWeb" type="text" tabIndex={-1} autoComplete="off" />
+                    </label>
+                  </div>
+
                   <div className="mb-[16px]">
                     <label
                       htmlFor="o-nom"
@@ -373,6 +444,7 @@ export default function CartPage() {
                       placeholder="Votre nom"
                       autoComplete="name"
                       required
+                      maxLength={100}
                       value={formData.nom}
                       onChange={(e) => modifier("nom", e.target.value)}
                       {...attributsErreur("nom")}
@@ -397,6 +469,7 @@ export default function CartPage() {
                         placeholder="+216 ..."
                         autoComplete="tel"
                         required
+                        maxLength={25}
                         value={formData.telephone}
                         onChange={(e) => modifier("telephone", e.target.value)}
                         {...attributsErreur("telephone")}
@@ -419,6 +492,7 @@ export default function CartPage() {
                         placeholder="vous@exemple.com"
                         autoComplete="email"
                         required
+                        maxLength={254}
                         value={formData.email}
                         onChange={(e) => modifier("email", e.target.value)}
                         {...attributsErreur("email")}
@@ -481,6 +555,7 @@ export default function CartPage() {
                         placeholder="Adresse complète"
                         autoComplete="street-address"
                         required
+                        maxLength={200}
                         value={formData.adresse}
                         onChange={(e) => modifier("adresse", e.target.value)}
                         {...attributsErreur("adresse")}
@@ -502,14 +577,41 @@ export default function CartPage() {
                     <textarea
                       id="o-message"
                       placeholder="Délai souhaité, question sur un produit..."
+                      maxLength={3000}
                       value={formData.message}
                       onChange={(e) => modifier("message", e.target.value)}
                       className="w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all resize-vertical min-h-[80px]"
                     />
                   </div>
 
-                  <button type="submit" className="blue-button">
-                    <span>Demander un devis</span>
+                  {/* Produits refusés par l'admin : ils sont signalés en rouge dans la liste */}
+                  {indisponiblesRestants.length > 0 && (
+                    <p
+                      role="alert"
+                      className="mb-4 rounded-[10px] border border-(--terracotta)/30 bg-(--terracotta)/5 px-4 py-3 text-[13.5px] text-(--terracotta)"
+                    >
+                      {indisponiblesRestants.length === 1
+                        ? "Un produit de votre panier n'est plus disponible (signalé en rouge) : retirez-le, puis envoyez à nouveau."
+                        : `${indisponiblesRestants.length} produits de votre panier ne sont plus disponibles (signalés en rouge) : retirez-les, puis envoyez à nouveau.`}
+                    </p>
+                  )}
+
+                  {/* Erreur générale (admin injoignable, trop de demandes…) */}
+                  {erreurGenerale && (
+                    <p
+                      role="alert"
+                      className="mb-4 rounded-[10px] border border-(--terracotta)/30 bg-(--terracotta)/5 px-4 py-3 text-[13.5px] text-(--terracotta)"
+                    >
+                      {erreurGenerale}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={envoiEnCours}
+                    className="blue-button disabled:cursor-wait disabled:opacity-70"
+                  >
+                    <span>{envoiEnCours ? "Envoi…" : "Demander un devis"}</span>
                     <svg
                       className="w-[15px] h-[15px] transition-transform duration-200 group-hover:translate-x-[3px]"
                       viewBox="0 0 24 24"
@@ -595,8 +697,15 @@ export default function CartPage() {
                 Demande de devis envoyée
               </h2>
               <p className="text-(--slate) text-[15.5px] max-w-[44ch] mx-auto mb-[28px]">
-                Merci {orderDone.client.nom}, votre commande a bien été reçue.
-                Notre équipe vous recontacte sous 48h ouvrées pour confirmer le
+                Merci {orderDone.client.nom}, votre demande
+                {/* La référence donnée par l'admin : utile si le client nous appelle */}
+                {orderDone.reference && (
+                  <>
+                    {" "}
+                    <strong className="text-(--ink) whitespace-nowrap">{orderDone.reference}</strong>
+                  </>
+                )}{" "}
+                a bien été reçue. Notre équipe vous recontacte sous 48h ouvrées pour confirmer le
                 prix, la disponibilité et la{" "}
                 {orderDone.client.reception === "livraison"
                   ? "livraison."

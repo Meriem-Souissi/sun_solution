@@ -45,7 +45,10 @@ const Field = ({
 
 const ContactSection = () => {
   const [submitted, setSubmitted] = useState<boolean>(false);
-  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false); // pour l'affichage (« Envoi… », bouton grisé)
+  // Verrou d'envoi : un useRef change TOUT DE SUITE, alors qu'un état React n'est mis à jour
+  // qu'au prochain affichage. Avec l'état seul, un double clic très rapide envoyait 2 fois.
+  const verrouEnvoi = useRef(false);
   const [erreur, setErreur] = useState<string | null>(null); // erreur générale (admin injoignable…)
   const [erreurs, setErreurs] = useState<ErreursContact>({}); // une erreur par champ
 
@@ -79,7 +82,7 @@ const ContactSection = () => {
   // Les champs ne sont jamais vidés en cas d'erreur : le visiteur n'a rien à retaper.
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (envoiEnCours) return; // un seul envoi à la fois
+    if (verrouEnvoi.current) return; // un seul envoi à la fois (voir verrouEnvoi)
 
     // On garde le formulaire maintenant : après un « await », event.currentTarget ne vaut plus rien
     const form = event.currentTarget;
@@ -99,8 +102,10 @@ const ContactSection = () => {
     if (allerAuPremierChampEnErreur(form, nouvellesErreurs)) return;
 
     // --- 2. Envoi à l'admin ---
+    verrouEnvoi.current = true;
     setEnvoiEnCours(true);
     const resultat = await envoyerMessageContact(donnees, Date.now() - debut.current);
+    verrouEnvoi.current = false;
     setEnvoiEnCours(false);
 
     if (resultat.ok) {
