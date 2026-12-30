@@ -4,11 +4,13 @@ import imgHeroSection from "./../../../public/images/heroSection2.jpg";
 import ArrowIcon from "../icons/ArrowIcon";
 import BlueButton from "../ui/BlueButton";
 import SmallCheckIcon from "../icons/SmallCheckIcon";
+import type { Chiffres } from "@/types/contenu";
 
-const HeroSection = () => {
+// « chiffres » : saisis dans la page Paramètres de l'admin
+const HeroSection = ({ chiffres }: { chiffres: Chiffres }) => {
   const infoTab = [
-    { number: "8 ans", desc: "d'expérience terrain" },
-    { number: "15 ans", desc: "garantie modules" },
+    { number: `${chiffres.anneesExperience} ans`, desc: "d'expérience terrain" },
+    { number: `${chiffres.garantiePanneaux} ans`, desc: "garantie modules" },
   ];
   return (
     <>
@@ -70,7 +72,7 @@ const HeroSection = () => {
             </div>
             <div className="static lg:absolute lg:-left-8 lg:bottom-9 bg-(--white) rounded-2xl p-6 max-w-none lg:max-w-[220px] shadow-xl mt-4 lg:mt-0">
               <b className="font-serif text-3xl font-medium text-(--gold-deep) block">
-                98%
+                {chiffres.clientsSatisfaits}%
               </b>
               <span className="text-xs text-slateCustom mt-1 block leading-relaxed">
                 de clients satisfaits du suivi après installation

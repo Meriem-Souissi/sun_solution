@@ -7,6 +7,7 @@ import { ERREUR_GENERALE } from "@/lib/messagesEnvoi";
 import BigCheckIcon from "../icons/BigCheckIcon";
 import BlueButton from "../ui/BlueButton";
 import ContactInfos from "../ui/ContactInfos";
+import type { Coordonnees } from "@/types/contenu";
 import MessageErreur from "../ui/MessageErreur";
 import {
   type ChampFormulaireContact,
@@ -44,7 +45,8 @@ const Field = ({
   );
 };
 
-const ContactSection = () => {
+// « coordonnees » : lues dans l'admin par la page d'accueil (affichées à gauche du formulaire)
+const ContactSection = ({ coordonnees }: { coordonnees: Coordonnees }) => {
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [envoiEnCours, setEnvoiEnCours] = useState(false); // pour l'affichage (« Envoi… », bouton grisé)
   // Verrou d'envoi : un useRef change TOUT DE SUITE, alors qu'un état React n'est mis à jour
@@ -140,7 +142,7 @@ const ContactSection = () => {
         {/* ==================== CONTACT INFO ==================== */}
         <div className="contact-info">
           <div className="section-title">Contactez-nous</div>
-          <ContactInfos />
+          <ContactInfos coordonnees={coordonnees} />
         </div>
 
         {/* ==================== CONTACT FORM ==================== */}

@@ -1,14 +1,15 @@
 import { TELEPHONE } from "@/lib/messagesEnvoi";
 
-// Affiché quand le catalogue n'a pas pu être lu dans l'admin (et qu'aucune version n'est en cache)
-const CatalogueIndisponible = () => {
+// Affiché quand des données de l'admin (catalogue, projets) n'ont pas pu être lues
+// et qu'aucune version n'est en cache. « titre » : ex. « Catalogue momentanément indisponible ».
+const ContenuIndisponible = ({ titre }: { titre: string }) => {
   return (
     <div
       role="alert"
       className="max-w-xl mx-auto my-10 rounded-2xl border border-(--line) bg-(--white) px-6 py-8 text-center"
     >
       <p className="font-serif text-xl font-medium text-(--ink) mb-2">
-        Catalogue momentanément indisponible
+        {titre}
       </p>
       <p className="text-sm text-(--slate) leading-relaxed">
         Réessayez dans quelques minutes, ou appelez-nous au{" "}
@@ -21,4 +22,4 @@ const CatalogueIndisponible = () => {
   );
 };
 
-export default CatalogueIndisponible;
+export default ContenuIndisponible;

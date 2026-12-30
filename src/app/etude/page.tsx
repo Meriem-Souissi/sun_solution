@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ContactInfos from "@/components/ui/ContactInfos";
+import { COORDONNEES_SECOURS, lireContenuPageEnCache } from "@/lib/contenu";
 import EtudeForm from "./components/EtudeForm";
 
 // Titre de l'onglet : « Demander une étude | Sun Solution » (grâce au modèle défini dans layout.tsx)
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
     "Demandez votre étude photovoltaïque sans engagement en Tunisie : autorisation, autoproduction en basse ou moyenne tension, et pompage solaire.",
 };
 
-const Etude = () => {
+// Les coordonnées affichées à côté du formulaire viennent de l'admin (cache d'1 minute)
+const Etude = async () => {
+  const contenu = await lireContenuPageEnCache();
   return (
     <div className="min-h-screen bg-(--cream) text-(--ink)">
       {/* PAGE HERO */}
@@ -41,7 +44,7 @@ const Etude = () => {
             </p>
 
             <div className="space-y-4">
-              <ContactInfos />
+              <ContactInfos coordonnees={contenu?.coordonnees ?? COORDONNEES_SECOURS} />
             </div>
           </div>
 

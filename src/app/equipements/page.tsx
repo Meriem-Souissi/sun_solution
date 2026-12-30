@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import ContenuIndisponible from "@/components/ui/ContenuIndisponible";
 import { lireCataloguePageEnCache } from "@/lib/catalogue";
 import ProductCard from "./components/ProductCard";
 import TrustBar from "./components/TrustBar";
@@ -46,7 +46,7 @@ const Products = async () => {
                 ))}
               </div>
             ) : (
-              <CatalogueIndisponible />
+              <ContenuIndisponible titre="Catalogue momentanément indisponible" />
             )}
           </div>
         </section>

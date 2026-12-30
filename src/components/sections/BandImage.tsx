@@ -1,11 +1,13 @@
 import Image from "next/image";
 import bandImage from "./../../../public/images/Band.jpg";
 import React from "react";
+import type { Chiffres } from "@/types/contenu";
 
-const BandImage = () => {
+// « chiffres » : saisis dans la page Paramètres de l'admin
+const BandImage = ({ chiffres }: { chiffres: Chiffres }) => {
   const infoTab = [
-    { number: "8 ans", desc: "d'expérience terrain" },
-    { number: "98%", desc: "clients satisfaits" },
+    { number: `${chiffres.anneesExperience} ans`, desc: "d'expérience terrain" },
+    { number: `${chiffres.clientsSatisfaits}%`, desc: "clients satisfaits" },
   ];
   return (
     <>

@@ -1,4 +1,4 @@
-import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import ContenuIndisponible from "@/components/ui/ContenuIndisponible";
 import { lireCataloguePageEnCache, modelesDuCalculateur } from "@/lib/catalogue";
 import VariatorCompatibility from "./components/VariatorCompatibility";
 import VariatorOrderSection from "./components/VariatorOrderSection";
@@ -7,7 +7,7 @@ import VariatorOrderSection from "./components/VariatorOrderSection";
 export default async function SimulatorPage() {
   const catalogue = await lireCataloguePageEnCache();
   const modeles = catalogue ? modelesDuCalculateur(catalogue, "variateur") : [];
-  if (modeles.length === 0) return <CatalogueIndisponible />; // catalogue indisponible, ou aucun variateur en ligne
+  if (modeles.length === 0) return <ContenuIndisponible titre="Catalogue momentanément indisponible" />; // catalogue indisponible, ou aucun variateur en ligne
 
   return (
     <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">

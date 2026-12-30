@@ -3,33 +3,36 @@ import MailIcon from "../icons/MailIcon";
 import MapsIcon from "../icons/MapsIcon";
 import PhoneIcon from "../icons/PhoneIcon";
 import ArrowTiltedIcon from "../icons/ArrowTiltedIcon";
+import type { Coordonnees } from "@/types/contenu";
 
-const ContactInfos = () => {
+// « coordonnees » : saisies dans la page Paramètres de l'admin
+const ContactInfos = ({ coordonnees }: { coordonnees: Coordonnees }) => {
   const infosArray = [
     {
       icon: <MailIcon />,
       title: "Email",
-      info: "info@sun-sol.tn",
+      info: coordonnees.email,
     },
     {
       icon: <PhoneIcon />,
       title: "Téléphone",
-      info: "+216 71 781 089",
+      info: coordonnees.telephone,
     },
     {
       icon: <MapsIcon />,
-      title: "3 Rue Riadh, Mutuelleville, 1082 El Menzah, Tunis",
-      info: (
+      title: coordonnees.adresse,
+      // Lien Google Maps seulement s'il est renseigné dans l'admin
+      info: coordonnees.lienMaps ? (
         <a
           className="inline-flex items-center gap-1.5 font-semibold text-(--gold) hover:text-[#F2B15A] transition-colors"
-          href="https://www.google.com/maps/place/CCDH+Training/@36.8348083,10.165009,17z/data=!3m1!4b1!4m6!3m5!1s0x12fd336182427403:0xf1a29571490b9d22!8m2!3d36.834804!4d10.1675839!16s%2Fg%2F11g8_6x8y4?entry=ttu&g_ep=EgoyMDI2MDkyMy4wIKXMDSoASAFQAw%3D%3D"
+          href={coordonnees.lienMaps}
           target="_blank"
           rel="noopener noreferrer"
         >
           Voir sur Google Maps
           <ArrowTiltedIcon />
         </a>
-      ),
+      ) : null,
     },
   ];
   return (

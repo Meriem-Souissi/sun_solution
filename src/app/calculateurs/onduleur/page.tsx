@@ -1,4 +1,4 @@
-import CatalogueIndisponible from "@/components/ui/CatalogueIndisponible";
+import ContenuIndisponible from "@/components/ui/ContenuIndisponible";
 import { lireCatalogue } from "@/lib/catalogue";
 import InverterCompatibility from "./components/InverterCompatibility";
 import InverterOrderSection from "./components/InverterOrderSection";
@@ -14,12 +14,12 @@ export default async function SimulatorPage({
   // Page calculée à chaque visite (à cause de « ?equipement= ») : pas de page en cache à garder.
   // Le cache de la demande à l'admin garde la dernière bonne réponse ; null = jamais reçue.
   const catalogue = await lireCatalogue();
-  if (!catalogue) return <CatalogueIndisponible />;
+  if (!catalogue) return <ContenuIndisponible titre="Catalogue momentanément indisponible" />;
 
   // Le produit demandé s'il est bien un onduleur en ligne, sinon le premier onduleur du catalogue
   const onduleurs = catalogue.filter((p) => p.calculator === "/calculateurs/onduleur");
   const produit = onduleurs.find((p) => p.id === equipement) ?? onduleurs[0];
-  if (!produit) return <CatalogueIndisponible />; // aucun onduleur en ligne
+  if (!produit) return <ContenuIndisponible titre="Catalogue momentanément indisponible" />; // aucun onduleur en ligne
 
   return (
     <div className="py-12 px-5 sm:px-8 max-w-290 mx-auto space-y-8">

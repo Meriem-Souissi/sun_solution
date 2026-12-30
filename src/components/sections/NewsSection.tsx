@@ -2,75 +2,11 @@
 
 import { useRef, useEffect } from "react";
 import Image from "next/image";
+import type { NewsSlide } from "@/types/contenu";
 
-type NewsSlide = {
-  id: string;
-  badge: string;
-  title: string;
-  description: string;
-  ctaText: string;
-  ctaLink: string;
-  isExternalPdf?: boolean;
-  image: string;
-};
-
-const news_slides: NewsSlide[] = [
-  {
-    id: "jonsol-550",
-    badge: "Nouveauté Produit",
-    title: "Maximisez votre production avec les modules JONSOL 550W",
-    description:
-      "Découvrez la nouvelle génération de modules monocristallins à technologie Half-Cut. Rendement exceptionnel, même par faible ensoleillement.",
-    ctaText: "Voir la fiche technique",
-    ctaLink: "/fiche technique Jonsol.pdf",
-    isExternalPdf: true,
-    image: "/images/new1.jpg",
-  },
-  {
-    id: "simulator",
-    badge: "Outil Gratuit",
-    title: "Calculez vos besoins en modules solaires en 2 clics",
-    description:
-      "Utilisez notre nouveau simulateur interactif pour estimer le nombre exact de modules et la puissance crête (kWc) nécessaire à votre projet.",
-    ctaText: "Essayer le simulateur",
-    ctaLink: "#simulateur",
-    image: "/images/new2.jpg",
-  },
-  {
-    id: "huawei-m5",
-    badge: "Technologie & Sécurité",
-    title: "Onduleurs Triphasés Huawei SUN2000 (12 à 25 kW)",
-    description:
-      "Optimisez vos installations commerciales grâce à la supervision intelligente à distance et la protection contre les arcs électriques.",
-    ctaText: "Télécharger la fiche PDF",
-    ctaLink: "/sun2000-12-15-17-20-25ktl-m5.pdf",
-    isExternalPdf: true,
-    image: "/images/new3.jpg",
-  },
-  {
-    id: "steg-support",
-    badge: "Service Client",
-    title: "Vos démarches d'autorisation et de raccordement simplifiées",
-    description:
-      "Sun Solution prend en charge l'intégralité de votre dossier technique et administratif du premier rendez-vous à la mise en service.",
-    ctaText: "Demander une étude",
-    ctaLink: "/contact",
-    image: "/images/new4.jpg",
-  },
-  {
-    id: "luna-battery",
-    badge: "Autonomie Énergétique",
-    title: "Stockez votre propre énergie avec la batterie LUNA2000",
-    description:
-      "Conservez votre surplus de production grâce à une technologie modulable au lithium LiFePO4 ultra-sécurisée.",
-    ctaText: "Consulter la fiche technique",
-    ctaLink: "/luna fiche technique.pdf",
-    isExternalPdf: true,
-    image: "/images/new5.jpg",
-  },
-];
-
-const NewsSection = () => {
+// Les nouveautés PUBLIÉES dans l'admin, dans l'ordre du carrousel (lues par la page d'accueil).
+// Aucune nouveauté (ou contenu jamais reçu) : la section n'est pas affichée.
+const NewsSection = ({ nouveautes }: { nouveautes: NewsSlide[] }) => {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const scrollByStep = (direction: number) => {
@@ -119,6 +55,8 @@ const NewsSection = () => {
       track.removeEventListener("touchstart", stopAutoplay);
     };
   }, []);
+
+  if (nouveautes.length === 0) return null;
 
   return (
     <section id="nouveautés" className="pt-20 pb-20">
@@ -176,7 +114,7 @@ const NewsSection = () => {
         ref={trackRef}
         className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-8 max-w-290 mx-auto no-scrollbar"
       >
-        {news_slides.map((slide) => (
+        {nouveautes.map((slide) => (
           <div
             key={slide.id}
             className="new-card flex-none container snap-start bg-(--white) rounded-2xl overflow-hidden border border-(--line) shadow-md group"

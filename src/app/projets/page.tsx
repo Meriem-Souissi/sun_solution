@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PROJECTS } from "@/data/projets";
+import ContenuIndisponible from "@/components/ui/ContenuIndisponible";
+import { lireContenuPageEnCache } from "@/lib/contenu";
 import ProjectCard from "./components/ProjectCard";
 
 // Titre de l'onglet : « Nos réalisations | Sun Solution » (grâce au modèle défini dans layout.tsx)
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
     "Centrales photovoltaïques, installations résidentielles, pompage solaire, éclairage public et systèmes Off-Grid réalisés par Sun Solution en Tunisie.",
 };
 
-const ProjectPage = () => {
+// Les projets PUBLIÉS dans l'admin, le plus récent en premier (cache d'1 minute)
+const ProjectPage = async () => {
+  const contenu = await lireContenuPageEnCache(); // null = contenu jamais reçu
   return (
     <div className="min-h-screen bg-(--cream) text-(--ink)">
       <section className="py-20 bg-(--cream)">
@@ -27,11 +30,20 @@ const ProjectPage = () => {
 
         <section className="pb-[110px]">
           <div className="w-full max-w-[1160px] mx-auto px-[32px] max-[520px]:px-[20px]">
-            <div className="grid grid-cols-3 max-[960px]:grid-cols-2 max-[640px]:grid-cols-1 gap-[24px]">
-              {PROJECTS.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
+            {!contenu ? (
+              <ContenuIndisponible titre="Projets momentanément indisponibles" />
+            ) : contenu.projets.length === 0 ? (
+              // Aucun projet publié dans l'admin
+              <p className="text-center text-(--slate)">
+                Nos réalisations seront bientôt présentées ici.
+              </p>
+            ) : (
+              <div className="grid grid-cols-3 max-[960px]:grid-cols-2 max-[640px]:grid-cols-1 gap-[24px]">
+                {contenu.projets.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </section>
