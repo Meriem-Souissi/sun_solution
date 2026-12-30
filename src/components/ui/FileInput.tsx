@@ -25,7 +25,7 @@ const FileInput = ({
   const hasFile = filesArray.length > 0;
 
   // Le texte dépend du nombre de fichiers choisis
-  let text = "Choisir des fichiers — PDF, JPG, PNG";
+  let text = "Choisir des fichiers — PDF, JPG, PNG (5 Mo max. chacun)";
   if (filesArray.length === 1) text = filesArray[0].name;
   if (filesArray.length > 1) text = `${filesArray.length} fichiers sélectionnés`;
 

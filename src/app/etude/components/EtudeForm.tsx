@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
 import { envoyerEtude } from "@/app/actions/etude";
 import BlueButton from "@/components/ui/BlueButton";
+import { ERREUR_GENERALE } from "@/lib/messagesEnvoi";
 import DemandeEnvoyee from "./DemandeEnvoyee";
 import EtapeAutorisation from "./EtapeAutorisation";
 import EtapeAutoproduction from "./EtapeAutoproduction";
@@ -9,6 +10,7 @@ import EtapeClient from "./EtapeClient";
 import EtapeDimensions from "./EtapeDimensions";
 import EtapePompage from "./EtapePompage";
 import StepIndicator from "./StepIndicator";
+import { champsFichiersAttendus, fichiersDuChamp, trierFichiers } from "../fichiers";
 import { troisEtagesPossible, validerEtape, type ErreursEtude } from "../validation";
 import { FORM_INITIAL } from "@/data/formEtude";
 import { FormState } from "@/types/etude";
@@ -114,26 +116,33 @@ const EtudeForm = () => {
     });
   };
 
-  // Ajoute les fichiers choisis à ceux déjà présents
+  // Ajoute les fichiers choisis à ceux déjà présents.
+  // Chaque fichier est vérifié (type, taille, nombre, total) : les bons sont ajoutés,
+  // les autres sont refusés avec un message sous le champ.
   const handleFileChange = (
     key: keyof FormState,
     e: ChangeEvent<HTMLInputElement>,
   ) => {
-    const nouveaux = Array.from(e.target.files ?? []);
-    if (nouveaux.length === 0) return;
-    effacerErreur(key);
-
-    setFormData((prev) => {
-      const existants = (prev[key] as File[] | null) ?? [];
-      return { ...prev, [key]: [...existants, ...nouveaux] };
-    });
-
+    const choisis = Array.from(e.target.files ?? []);
     // On vide le champ pour pouvoir choisir à nouveau un fichier supprimé
     e.target.value = "";
+    if (choisis.length === 0) return;
+
+    const { acceptes, erreur } = trierFichiers(key, choisis, formData);
+    if (erreur) setErreurs((prev) => ({ ...prev, [key]: erreur }));
+    else effacerErreur(key);
+
+    if (acceptes.length === 0) return;
+    setFormData((prev) => {
+      const existants = (prev[key] as File[] | null) ?? [];
+      return { ...prev, [key]: [...existants, ...acceptes] };
+    });
   };
 
-  // Supprime un seul fichier de la liste
+  // Supprime un seul fichier de la liste.
+  // Le message du champ disparaît aussi (ex. « 24 fichiers maximum. », ou un fichier refusé par l'admin)
   const supprimerFichier = (key: keyof FormState, indexASupprimer: number) => {
+    effacerErreur(key);
     setFormData((prev) => {
       const existants = (prev[key] as File[] | null) ?? [];
       const restants = existants.filter((_, i) => i !== indexASupprimer);
@@ -167,7 +176,7 @@ const EtudeForm = () => {
 
   // Soumission du formulaire :
   // 1. vérification de l'étape 3 dans le navigateur (les étapes 1 et 2 l'ont été avec « Continuer »)
-  // 2. envoi des réponses à l'admin, qui revérifie tout
+  // 2. envoi des réponses et des fichiers à l'admin, qui revérifie tout
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (verrouEnvoi.current) return; // un seul envoi à la fois (voir verrouEnvoi)
@@ -178,17 +187,31 @@ const EtudeForm = () => {
     setErreurGenerale(null);
     if (!verifier(3)) return;
 
-    // Seulement les réponses texte : les fichiers (listes de File) ne sont pas envoyés (étape S3)
-    const reponses: Record<string, string> = { siteWeb };
+    // L'envoi (FormData) : les réponses texte en JSON dans « reponses »,
+    // puis les fichiers des champs du projet choisi (pas ceux d'un projet abandonné)
+    const reponses: Record<string, unknown> = { siteWeb, dureeMs: Date.now() - debut.current };
     for (const [champ, valeur] of Object.entries(formData)) {
       if (typeof valeur === "string") reponses[champ] = valeur;
+    }
+    const envoi = new FormData();
+    envoi.append("reponses", JSON.stringify(reponses));
+    for (const champ of champsFichiersAttendus(formData)) {
+      for (const fichier of fichiersDuChamp(formData, champ)) envoi.append(champ, fichier, fichier.name);
     }
 
     verrouEnvoi.current = true;
     setEnvoiEnCours(true);
-    const resultat = await envoyerEtude(reponses, Date.now() - debut.current);
-    verrouEnvoi.current = false;
-    setEnvoiEnCours(false);
+    let resultat: Awaited<ReturnType<typeof envoyerEtude>>;
+    try {
+      resultat = await envoyerEtude(envoi);
+    } catch {
+      // Le site lui-même n'a pas pu recevoir l'envoi (connexion coupée, envoi trop gros…)
+      resultat = { ok: false, erreur: ERREUR_GENERALE };
+    } finally {
+      // Toujours déverrouiller, même après une erreur : le client peut réessayer
+      verrouEnvoi.current = false;
+      setEnvoiEnCours(false);
+    }
 
     if (resultat.ok) {
       setReference(resultat.reference);
