@@ -1,17 +1,24 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
+import {
+  type ChampContact,
+  envoyerMessageContact,
+} from "@/app/actions/contact";
 import BigCheckIcon from "../icons/BigCheckIcon";
 import BlueButton from "../ui/BlueButton";
 import ContactInfos from "../ui/ContactInfos";
 
-// Un titre et son champ : le champ est dans le label, donc les deux sont reliés
+// Un titre et son champ : le champ est dans le label, donc les deux sont reliés.
+// Si l'admin refuse le champ, son erreur s'affiche en dessous, en rouge.
 const Field = ({
   label,
+  erreur,
   children,
 }: {
   label: string;
+  erreur?: string;
   children: React.ReactNode;
 }) => {
   return (
@@ -20,21 +27,54 @@ const Field = ({
         {label}
       </span>
       {children}
+      {erreur && (
+        <span className="mt-1.5 block text-[12.5px] text-(--terracotta)">
+          {erreur}
+        </span>
+      )}
     </label>
   );
 };
 
 const ContactSection = () => {
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [erreurs, setErreurs] = useState<Partial<Record<ChampContact, string>>>({});
 
-  // Le navigateur vérifie les champs (required, email) avant d'appeler handleSubmit
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // Heure d'affichage du formulaire : un robot l'envoie en moins de 3 s, un humain non
+  const debut = useRef(0);
+  useEffect(() => {
+    debut.current = Date.now();
+  }, []);
+
+  // Le navigateur vérifie les champs (required, email) avant d'appeler handleSubmit.
+  // Les champs ne sont jamais vidés en cas d'erreur : le visiteur n'a rien à retaper.
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // À faire avec le back-end : envoyer le message ici
-    setSubmitted(true);
+    if (envoiEnCours) return; // un seul envoi à la fois
+
+    setEnvoiEnCours(true);
+    setErreur(null);
+    setErreurs({});
+
+    const resultat = await envoyerMessageContact(
+      new FormData(event.currentTarget),
+      Date.now() - debut.current,
+    );
+
+    setEnvoiEnCours(false);
+    if (resultat.ok) {
+      setSubmitted(true);
+    } else {
+      setErreur(resultat.erreur);
+      setErreurs(resultat.erreurs ?? {});
+    }
   };
 
+  // « Envoyer un nouveau message » : nouveau formulaire vide, chronomètre relancé
   const resetForm = () => {
+    debut.current = Date.now();
     setSubmitted(false);
   };
 
@@ -53,56 +93,83 @@ const ContactSection = () => {
           {!submitted ? (
             <form onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 gap-4 min-[521px]:grid-cols-2">
-                <Field label="Nom complet *">
+                <Field label="Nom complet *" erreur={erreurs.nom}>
                   <input
                     name="nom"
                     type="text"
                     placeholder="Votre nom"
                     required
+                    maxLength={100}
                     className="input-class"
                   />
                 </Field>
 
-                <Field label="Téléphone *">
+                <Field label="Téléphone *" erreur={erreurs.telephone}>
                   <input
                     name="telephone"
                     type="tel"
                     placeholder="+216 ..."
                     required
+                    maxLength={25}
                     className="input-class"
                   />
                 </Field>
               </div>
 
-              <Field label="Email *">
+              <Field label="Email *" erreur={erreurs.email}>
                 <input
                   name="email"
                   type="email"
                   placeholder="vous@exemple.com"
                   required
+                  maxLength={254}
                   className="input-class"
                 />
               </Field>
-              <Field label="Adresse *">
+              <Field label="Adresse *" erreur={erreurs.adresse}>
                 <input
                   name="adresse"
                   type="text"
                   placeholder="Saisir votre adresse"
                   required
+                  maxLength={200}
                   className="input-class"
                 />
               </Field>
 
-              <Field label="Votre message *">
+              <Field label="Votre message *" erreur={erreurs.message}>
                 <textarea
                   name="message"
                   placeholder="Votre message"
                   required
+                  minLength={10}
+                  maxLength={3000}
                   className="input-class min-h-24 resize-y"
                 />
               </Field>
 
-              <BlueButton type="submit">Envoyer</BlueButton>
+              {/* Pot de miel : champ invisible pour les humains (hors écran, hors tabulation).
+                  Les robots remplissent tous les champs : s'il est rempli, l'admin ignore le message. */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label>
+                  Site web (ne pas remplir)
+                  <input name="siteWeb" type="text" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
+
+              {/* Erreur générale (admin injoignable, trop de messages…) */}
+              {erreur && (
+                <p
+                  role="alert"
+                  className="mb-4 rounded-[10px] border border-(--terracotta)/30 bg-(--terracotta)/5 px-4 py-3 text-[13.5px] text-(--terracotta)"
+                >
+                  {erreur}
+                </p>
+              )}
+
+              <BlueButton type="submit" disabled={envoiEnCours}>
+                {envoiEnCours ? "Envoi…" : "Envoyer"}
+              </BlueButton>
 
               <p className="mt-3.5 text-center text-[12.5px] text-(--slate)">
                 Réponse sous 48h ouvrées, sans engagement.
