@@ -50,7 +50,9 @@ export default function ProductCard({ product }: { product: Product }) {
     }
 
     ajouterAuPanier(article, quantity);
-    afficher(`Succès ! ${quantity} unité(s) de "${article}" ajoutée(s) au panier.`);
+    afficher(
+      `Succès ! ${quantity} unité(s) de "${article}" ajoutée(s) au panier.`,
+    );
 
     // Comme avant : la puissance choisie n'est plus surlignée 3 secondes après l'ajout
     setTimeout(() => setSelectedId(0), 3000);
@@ -114,14 +116,17 @@ export default function ProductCard({ product }: { product: Product }) {
                           {product.category === "Variateurs solaires"
                             ? "HP"
                             : product.category === "Modules solaires"
-                              ? "W"
+                              ? "Wc"
                               : "kW"}
                         </button>
                       );
                     })}
                   </div>
                   {erreurModele && (
-                    <MessageErreur id={idErreur} message="Veuillez choisir un modèle." />
+                    <MessageErreur
+                      id={idErreur}
+                      message="Veuillez choisir un modèle."
+                    />
                   )}
                 </div>
               ) : null}

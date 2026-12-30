@@ -1,5 +1,6 @@
 "use client";
-import React, { useState, ChangeEvent, FormEvent } from "react";
+import React, { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
+import { envoyerEtude } from "@/app/actions/etude";
 import BlueButton from "@/components/ui/BlueButton";
 import DemandeEnvoyee from "./DemandeEnvoyee";
 import EtapeAutorisation from "./EtapeAutorisation";
@@ -23,13 +24,48 @@ const CHAMPS_LIES: Partial<Record<keyof FormState, (keyof FormState)[]>> = {
   roofType: ["roofTypeSpecified"],
 };
 
+// L'étape de chaque champ (les autres sont à l'étape 2) : si l'admin refuse un champ,
+// le formulaire revient à son étape pour afficher le message sous le champ
+const CHAMPS_ETAPE_1: string[] = ["nom", "tel", "email", "adresse", "clientType", "matricule", "projectType"];
+const CHAMPS_ETAPE_3: string[] = [
+  "d_pv_onduleur", "d_onduleur_compteur", "d_pv_regard", "roofType", "roofTypeSpecified",
+  "structureType", "distance_pv_motopompe", "localPump", "pumpingNeed", "typeSpring",
+];
+const etapeDuChamp = (champ: string): 1 | 2 | 3 =>
+  CHAMPS_ETAPE_1.includes(champ) ? 1 : CHAMPS_ETAPE_3.includes(champ) ? 3 : 2;
+
 // Le formulaire d'étude : garde les réponses et gère les 3 étapes
 const EtudeForm = () => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [reference, setReference] = useState<string | undefined>(); // « ET-2026-017 », donnée par l'admin
 
   const [formData, setFormData] = useState(FORM_INITIAL);
   const [erreurs, setErreurs] = useState<ErreursEtude>({}); // une erreur par champ
+
+  // Envoi à l'admin
+  const [envoiEnCours, setEnvoiEnCours] = useState(false); // pour l'affichage (« Envoi… », bouton grisé)
+  // Verrou d'envoi : un useRef change TOUT DE SUITE (un état React attend le prochain affichage),
+  // donc un double clic très rapide ne peut pas envoyer 2 fois
+  const verrouEnvoi = useRef(false);
+  const [erreurGenerale, setErreurGenerale] = useState<string | null>(null); // admin injoignable, trop d'envois…
+  // Champ à corriger après un refus de l'admin : on y place le curseur une fois son étape affichée.
+  // Un useRef (et pas un état) : le changer ne provoque pas de nouvel affichage.
+  const champAFocaliser = useRef<string | null>(null);
+
+  // Heure d'affichage du formulaire : un robot l'envoie en moins de 3 s, un humain non
+  const debut = useRef(0);
+  useEffect(() => {
+    debut.current = Date.now();
+  }, []);
+
+  // Le champ n'existe dans la page qu'APRÈS l'affichage de son étape : d'où cet effet,
+  // qui s'exécute après chaque affichage où l'étape ou les erreurs ont changé
+  useEffect(() => {
+    if (!champAFocaliser.current) return;
+    document.getElementById(champAFocaliser.current)?.focus();
+    champAFocaliser.current = null;
+  }, [step, erreurs]);
 
   // Efface l'erreur d'un champ modifié : son message disparaît dès qu'on le corrige
   const effacerErreur = (key: keyof FormState) => {
@@ -129,23 +165,63 @@ const EtudeForm = () => {
     }
   };
 
-  // Soumission du formulaire
-  const handleSubmit = (e: FormEvent) => {
+  // Soumission du formulaire :
+  // 1. vérification de l'étape 3 dans le navigateur (les étapes 1 et 2 l'ont été avec « Continuer »)
+  // 2. envoi des réponses à l'admin, qui revérifie tout
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (verrouEnvoi.current) return; // un seul envoi à la fois (voir verrouEnvoi)
 
+    // Champ piège (invisible pour un humain), lu MAINTENANT : après un « await », e.currentTarget ne vaut plus rien
+    const siteWeb = (e.currentTarget.elements.namedItem("siteWeb") as HTMLInputElement | null)?.value ?? "";
+
+    setErreurGenerale(null);
     if (!verifier(3)) return;
 
-    // À faire avec le back-end : envoyer formData ici
-    setSubmitted(true);
-    window.scrollTo({ top: 200, behavior: "smooth" });
+    // Seulement les réponses texte : les fichiers (listes de File) ne sont pas envoyés (étape S3)
+    const reponses: Record<string, string> = { siteWeb };
+    for (const [champ, valeur] of Object.entries(formData)) {
+      if (typeof valeur === "string") reponses[champ] = valeur;
+    }
+
+    verrouEnvoi.current = true;
+    setEnvoiEnCours(true);
+    const resultat = await envoyerEtude(reponses, Date.now() - debut.current);
+    verrouEnvoi.current = false;
+    setEnvoiEnCours(false);
+
+    if (resultat.ok) {
+      setReference(resultat.reference);
+      setSubmitted(true);
+      window.scrollTo({ top: 200, behavior: "smooth" });
+      return;
+    }
+
+    // Champs refusés par l'admin : retour à l'étape du premier champ, message sous le champ.
+    // Les réponses sont gardées : le visiteur n'a rien à retaper.
+    const erreursAdmin = resultat.erreurs ?? {};
+    const champs = Object.keys(erreursAdmin);
+    if (champs.length > 0) {
+      const etape = Math.min(...champs.map(etapeDuChamp)) as 1 | 2 | 3;
+      const premier = champs.find((champ) => etapeDuChamp(champ) === etape)!;
+      setErreurs(erreursAdmin as ErreursEtude);
+      setStep(etape);
+      champAFocaliser.current = premier;
+      window.scrollTo({ top: 200, behavior: "smooth" });
+    } else {
+      setErreurGenerale(resultat.erreur);
+    }
   };
 
-  // Réinitialisation du formulaire
+  // Réinitialisation du formulaire (« Envoyer une nouvelle demande »)
   const handleReset = () => {
     setFormData(FORM_INITIAL);
     setErreurs({});
+    setErreurGenerale(null);
+    setReference(undefined);
     setStep(1);
     setSubmitted(false);
+    debut.current = Date.now(); // nouveau formulaire : le chronomètre repart
   };
 
   return (
@@ -215,6 +291,25 @@ const EtudeForm = () => {
               />
             )}
 
+            {/* Pot de miel : champ invisible pour les humains (hors écran, hors tabulation).
+                Les robots remplissent tous les champs : s'il est rempli, l'admin ignore la demande. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label>
+                Site web (ne pas remplir)
+                <input name="siteWeb" type="text" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+
+            {/* Erreur générale (admin injoignable, trop de demandes…) */}
+            {erreurGenerale && (
+              <p
+                role="alert"
+                className="mt-5 rounded-[10px] border border-(--terracotta)/30 bg-(--terracotta)/5 px-4 py-3 text-[13.5px] text-(--terracotta)"
+              >
+                {erreurGenerale}
+              </p>
+            )}
+
             {/* Boutons d'Actions  */}
             <div className="pt-4 flex gap-3.5">
               {/* Bouton de retour (affiché uniquement à partir de l'étape 2) */}
@@ -234,16 +329,16 @@ const EtudeForm = () => {
                   Continuer
                 </BlueButton>
               ) : (
-                /* Bouton final de soumission à l'étape 3 */
-                <BlueButton type="submit" onClick={handleSubmit}>
-                  Envoyer ma demande
+                /* Bouton final de soumission à l'étape 3 (le formulaire appelle handleSubmit) */
+                <BlueButton type="submit" disabled={envoiEnCours}>
+                  {envoiEnCours ? "Envoi…" : "Envoyer ma demande"}
                 </BlueButton>
               )}
             </div>
           </form>
         </>
       ) : (
-        <DemandeEnvoyee handleReset={handleReset} />
+        <DemandeEnvoyee reference={reference} handleReset={handleReset} />
       )}
     </div>
   );

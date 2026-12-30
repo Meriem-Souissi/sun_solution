@@ -18,6 +18,7 @@ const EtapeClient = ({ formData, erreurs, handleChange }: EtapeClientProps) => {
         <TextField
           label="Nom complet *"
           name="nom"
+          maxLength={100}
           erreur={erreurs.nom}
           placeholder="Votre nom"
           value={formData.nom}
@@ -26,6 +27,7 @@ const EtapeClient = ({ formData, erreurs, handleChange }: EtapeClientProps) => {
         <TextField
           label="Téléphone *"
           name="tel"
+          maxLength={25}
           erreur={erreurs.tel}
           type="tel"
           placeholder="+216 ..."
@@ -37,6 +39,7 @@ const EtapeClient = ({ formData, erreurs, handleChange }: EtapeClientProps) => {
       <TextField
         label="Email *"
         name="email"
+        maxLength={254}
         erreur={erreurs.email}
         type="email"
         placeholder="vous@exemple.com"
@@ -71,6 +74,7 @@ const EtapeClient = ({ formData, erreurs, handleChange }: EtapeClientProps) => {
           <TextField
             label="Matricule fiscale *"
             name="matricule"
+            maxLength={50}
             erreur={erreurs.matricule}
             placeholder="Ex : 1234567/A/M/000"
             value={formData.matricule}

@@ -9,6 +9,7 @@ type TextFieldProps = {
   placeholder: string;
   required?: boolean;
   erreur?: string; // le message d'erreur, affiché sous le champ (facultatif)
+  maxLength?: number; // longueur maximum (200 par défaut, comme la vérification de l'admin)
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 };
 
@@ -21,6 +22,7 @@ const TextField = ({
   placeholder,
   required = true,
   erreur,
+  maxLength = 200,
   onChange,
 }: TextFieldProps) => {
   return (
@@ -40,6 +42,7 @@ const TextField = ({
         type={type}
         required={required}
         placeholder={placeholder}
+        maxLength={maxLength}
         value={value}
         onChange={onChange}
         aria-invalid={Boolean(erreur)}
