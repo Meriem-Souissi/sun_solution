@@ -1,4 +1,5 @@
 import { ChangeEvent } from "react";
+import MessageErreur from "@/components/ui/MessageErreur";
 
 type TextFieldProps = {
   label?: string; // le titre du champ (facultatif)
@@ -7,10 +8,11 @@ type TextFieldProps = {
   value: string; // le texte saisi
   placeholder: string;
   required?: boolean;
+  erreur?: string; // le message d'erreur, affiché sous le champ (facultatif)
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 };
 
-// Champ texte : un titre et un input
+// Champ texte : un titre, un input, et un message rouge en cas d'erreur
 const TextField = ({
   label,
   name,
@@ -18,6 +20,7 @@ const TextField = ({
   value,
   placeholder,
   required = true,
+  erreur,
   onChange,
 }: TextFieldProps) => {
   return (
@@ -39,8 +42,11 @@ const TextField = ({
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className="w-full px-4 py-3 border border-(--line) rounded-lg text-sm bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) transition-colors"
+        aria-invalid={Boolean(erreur)}
+        aria-describedby={erreur ? `${name}-erreur` : undefined}
+        className="w-full px-4 py-3 border border-(--line) rounded-lg text-sm bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) transition-colors aria-invalid:border-(--terracotta) aria-invalid:focus:border-(--terracotta)"
       />
+      {erreur && <MessageErreur id={`${name}-erreur`} message={erreur} />}
     </div>
   );
 };

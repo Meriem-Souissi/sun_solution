@@ -75,11 +75,13 @@ before:bg-(--gold);
   hover:shadow-blue-500/10;
 }
 
+/* Champs du formulaire de contact. En erreur (aria-invalid) : bordure rouge, même quand le curseur y est */
 @utility input-class {
   @apply w-full rounded-[10px] border border-(--line) bg-(--cream) px-4 py-3.25 
     text-[14.5px] text-(--ink) 
     outline-none transition-colors 
-    placeholder:text-(--slate)/70 focus:border-(--forest) focus:bg-white;
+    placeholder:text-(--slate)/70 focus:border-(--forest) focus:bg-white
+    aria-invalid:border-(--terracotta) aria-invalid:focus:border-(--terracotta);
 }
 
 @utility burger-icon {

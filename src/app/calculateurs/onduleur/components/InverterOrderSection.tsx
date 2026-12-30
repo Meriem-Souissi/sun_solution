@@ -1,7 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import PanierIcon from "@/components/icons/PanierIcon";
 import { ajouterAuPanier } from "@/lib/panier";
+import Toast from "@/components/ui/Toast";
+import MessageErreur from "@/components/ui/MessageErreur";
+import { useToast } from "@/hooks/useToast";
 import { ProductModel } from "@/types/product";
 
 const InverterOrderSection = ({
@@ -11,6 +14,9 @@ const InverterOrderSection = ({
 }) => {
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
+  const { message, visible, afficher } = useToast(); // message de confirmation
+  const [erreurModele, setErreurModele] = useState(false); // true = « Ajouter » cliqué sans modèle
+  const champModele = useRef<HTMLSelectElement>(null); // pour placer le curseur dans le champ
 
   // Gestion de la quantité
   const modifierQuantite = (valeur: number) => {
@@ -20,12 +26,15 @@ const InverterOrderSection = ({
   // Clic sur le bouton : on vérifie le modèle, on ajoute, puis on confirme
   const handleAjouter = () => {
     if (!selectedModel) {
-      alert("Veuillez choisir le modèle.");
+      // Pas d'alerte : le champ passe en rouge, un message apparaît dessous, et le curseur y est placé
+      setErreurModele(true);
+      champModele.current?.focus();
       return;
     }
 
     ajouterAuPanier(selectedModel, quantity);
-    alert(
+    // Confirmation : le même toast que sur la page Équipements
+    afficher(
       `Succès ! ${quantity} unité(s) de "${selectedModel}" ajoutée(s) au panier.`,
     );
   };
@@ -34,7 +43,7 @@ const InverterOrderSection = ({
     <div className="bg-(--white) border border-(--line) rounded-[22px] p-6 sm:p-11 max-w-[560px] mx-auto shadow-[0_30px_60px_-34px_rgba(20,72,112,0.35)]">
       <div className="mb-7">
         <div className="section-title"> Passez votre commande</div>
-        <p className="text-(--slate-custom) text-[15.5px]">
+        <p className="text-(--slate-custom) text-[15.5px] sm:text-justify hyphens-auto">
           Sélectionnez votre produit
         </p>
       </div>
@@ -49,9 +58,15 @@ const InverterOrderSection = ({
         </label>
         <select
           id="typeOnduleurCommande"
+          ref={champModele}
+          aria-invalid={erreurModele}
+          aria-describedby={erreurModele ? "typeOnduleurCommande-erreur" : undefined}
           value={selectedModel}
-          onChange={(e) => setSelectedModel(e.target.value)}
-          className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23144870\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M6 9l6 6 6-6\'/></svg>')] bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12"
+          onChange={(e) => {
+            setSelectedModel(e.target.value);
+            setErreurModele(false); // un modèle est choisi : l'erreur disparaît
+          }}
+          className="w-full px-4 py-3.5 bg-(--cream) border border-(--line) rounded-xl text-[15px] font-medium text-(--ink) cursor-pointer focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:ring-3 focus:ring-(--forest)/10 transition-all appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23144870\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M6 9l6 6 6-6\'/></svg>')] bg-no-repeat bg-[position:right_16px_center] bg-[size:16px] pr-12 aria-invalid:border-(--terracotta) aria-invalid:focus:border-(--terracotta) aria-invalid:focus:ring-(--terracotta)/10"
         >
           <option value="">Sélectionnez un modèle</option>
           {inverter_models.map((model, index) => (
@@ -60,6 +75,9 @@ const InverterOrderSection = ({
             </option>
           ))}
         </select>
+        {erreurModele && (
+          <MessageErreur id="typeOnduleurCommande-erreur" message="Veuillez choisir un modèle." />
+        )}
       </div>
 
       {/* Sélecteur de quantité */}
@@ -131,6 +149,8 @@ const InverterOrderSection = ({
         <PanierIcon />
         <span>Ajouter au panier</span>
       </button>
+
+      <Toast message={message} visible={visible} />
     </div>
   );
 };

@@ -7,7 +7,6 @@ import SmallCheckIcon from "../icons/SmallCheckIcon";
 
 const HeroSection = () => {
   const infoTab = [
-    { number: "+X", desc: "installations réalisées" },
     { number: "8 ans", desc: "d'expérience terrain" },
     { number: "15 ans", desc: "garantie modules" },
   ];
@@ -25,7 +24,7 @@ const HeroSection = () => {
                 pensée simplement.
               </em>
             </h1>
-            <p className="text-slateCustom text-lg max-w-md mt-6">
+            <p className="text-slateCustom text-lg max-w-md mt-6 sm:text-justify hyphens-auto">
               Fondée en 2018, Sun Solution est spécialisée dans le
               photovoltaïque. Nous accompagnons particuliers et professionnels
               avec des solutions solaires performantes, fiables et durables,
@@ -86,13 +85,13 @@ const HeroSection = () => {
             Une énergie que vous produisez, que vous maîtrisez.
           </p>
           <div>
-            <p className="text-slateCustom text-base max-w-xl mb-4">
+            <p className="text-slateCustom text-base max-w-xl mb-4 sm:text-justify hyphens-auto">
               Chaque toiture reçoit assez de lumière pour couvrir une bonne
               part, parfois la totalité, de sa propre consommation. Nous
               dimensionnons chaque installation pour votre profil réel, pas pour
               un catalogue générique.
             </p>
-            <p className="text-slateCustom text-base max-w-xl">
+            <p className="text-slateCustom text-base max-w-xl sm:text-justify hyphens-auto">
               Nos équipes gèrent l&apos;étude technique, les démarches
               administratives, l&apos;installation et le suivi de production —
               pour que l&apos;énergie solaire reste simple de bout en bout.

@@ -28,11 +28,16 @@ const ServicesSection = () => {
       <section id="services" className="pt-18 pb-20 bg-(--sage)">
         <div className="max-w-290 mx-auto px-8">
           <div className="section-title">Nos services</div>
-          <div className="flex justify-between items-end gap-10 mb-16 flex-wrap">
-            <h2 className="font-serif text-3xl md:text-4xl font-medium max-w-xs">
+          {/* À partir de 960 px (md) : même grille que les lignes 01 à 04 ci-dessous,
+              pour que la phrase commence au même endroit que les descriptions */}
+          <div className="flex justify-between items-end gap-10 mb-16 flex-wrap md:grid md:grid-cols-[80px_1fr_1.6fr] md:gap-8">
+            {/* Le titre occupe les 2 premières colonnes (numéro + titre du service) */}
+            <h2 className="font-serif text-3xl md:text-4xl font-medium max-w-xs md:col-span-2">
               Tout ce qu&apos;il faut, du toit au compteur
             </h2>
-            <p className="text-slateCustom text-base max-w-sm">
+            {/* La phrase occupe la colonne des descriptions.
+                text-balance : 2 lignes de longueur proche (pas de mot seul sur la 2e ligne) */}
+            <p className="text-slateCustom text-base max-w-sm md:max-w-none text-balance">
               Quatre expertises complémentaires, mobilisées selon les besoins de
               votre projet.
             </p>
@@ -47,7 +52,7 @@ const ServicesSection = () => {
                   {serv.index}
                 </span>
                 <h3 className="font-serif text-xl font-medium">{serv.title}</h3>
-                <p className="text-slateCustom text-sm md:text-base col-span-2 md:col-span-1">
+                <p className="text-slateCustom text-sm md:text-base col-span-2 md:col-span-1 sm:text-justify hyphens-auto">
                   {serv.text}
                 </p>
               </div>

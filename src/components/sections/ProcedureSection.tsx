@@ -62,7 +62,7 @@ const ProcedureSection = () => {
                 <h3 className="text-(--cream) text-lg font-medium mb-2.5 min-h-11">
                   {p.title}
                 </h3>
-                <p className="text-[#B7C4B9] text-xs leading-relaxed">
+                <p className="text-[#B7C4B9] text-xs leading-relaxed sm:text-justify hyphens-auto">
                   {p.text}
                 </p>
                 <span className="block mt-4 text-[11.5px] font-semibold text-(--gold) tracking-wider">

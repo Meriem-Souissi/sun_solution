@@ -2,16 +2,17 @@ import { ChangeEvent } from "react";
 import RadioGroup from "@/components/ui/RadioGroup";
 import SelectField from "@/components/ui/SelectField";
 import TextField from "@/components/ui/TextField";
-import { troisEtagesPossible } from "../validation";
 import { FormState } from "@/types/devis";
+import { troisEtagesPossible, type ErreursDevis } from "../validation";
 
 type EtapeDimensionsProps = {
   formData: FormState; // les réponses, gardées dans DevisForm
+  erreurs: ErreursDevis; // une erreur par champ, affichée sous le champ
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 
 // Étape 3 : les distances, la toiture ou la source, et la structure
-const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
+const EtapeDimensions = ({ formData, erreurs, handleChange }: EtapeDimensionsProps) => {
   // Options du type de structure
   const optionsStructure = [
     { value: "un étage", label: "Un étage" },
@@ -29,6 +30,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
           <TextField
             label="Distance entre le champ PV et le local de la moto pompe *"
             name="distance_pv_motopompe"
+            erreur={erreurs.distance_pv_motopompe}
             placeholder="Ex: 10 m"
             value={formData.distance_pv_motopompe}
             onChange={handleChange}
@@ -76,6 +78,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
             <TextField
               label="Distance entre le champ PV (Structure) et l'onduleur *"
               name="d_pv_onduleur"
+              erreur={erreurs.d_pv_onduleur}
               placeholder="Ex: 5m"
               value={formData.d_pv_onduleur}
               onChange={handleChange}
@@ -83,6 +86,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
             <TextField
               label="Distance entre l'onduleur et le compteur STEG *"
               name="d_onduleur_compteur"
+              erreur={erreurs.d_onduleur_compteur}
               placeholder="Ex : 10m "
               value={formData.d_onduleur_compteur}
               onChange={handleChange}
@@ -92,6 +96,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
           <TextField
             label="Distance entre le champ PV (Structure) et le regard de terre *"
             name="d_pv_regard"
+            erreur={erreurs.d_pv_regard}
             placeholder="Ex: 10 m"
             value={formData.d_pv_regard}
             onChange={handleChange}
@@ -101,6 +106,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
             <SelectField
               label="Type de toiture *"
               name="roofType"
+              erreur={erreurs.roofType}
               value={formData.roofType}
               options={["Béton", "Auvent", "Charpente", "Autre à spécifier"]}
               onChange={handleChange}
@@ -109,6 +115,7 @@ const EtapeDimensions = ({ formData, handleChange }: EtapeDimensionsProps) => {
               <div className="mt-4">
                 <TextField
                   name="roofTypeSpecified"
+                  erreur={erreurs.roofTypeSpecified}
                   placeholder="Spécifier votre type de toiture"
                   value={formData.roofTypeSpecified}
                   onChange={handleChange}
