@@ -8,7 +8,11 @@ import { CartItem } from "@/types/panier";
 import { enregistrerPanier } from "@/lib/panier";
 import { usePanier } from "@/hooks/usePanier";
 import MessageErreur from "@/components/ui/MessageErreur";
-import { verifierCommande, type ChampCommande, type ErreursCommande } from "./validation";
+import {
+  verifierCommande,
+  type ChampCommande,
+  type ErreursCommande,
+} from "./validation";
 
 // Identifiant du champ de chaque erreur (pour placer le curseur dans le premier champ à corriger)
 const ID_CHAMP: Record<ChampCommande, string> = {
@@ -64,7 +68,9 @@ export default function CartPage() {
   // Les attributs d'un champ vérifié : rouge si erreur, et relié à son message
   const attributsErreur = (champ: ChampCommande) => ({
     "aria-invalid": Boolean(erreurs[champ]),
-    "aria-describedby": erreurs[champ] ? `${ID_CHAMP[champ]}-erreur` : undefined,
+    "aria-describedby": erreurs[champ]
+      ? `${ID_CHAMP[champ]}-erreur`
+      : undefined,
   });
 
   const handleQuantityChange = (id: string | number, delta: number) => {
@@ -403,7 +409,10 @@ export default function CartPage() {
                         className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                       />
                       {erreurs.telephone && (
-                        <MessageErreur id="o-tel-erreur" message={erreurs.telephone} />
+                        <MessageErreur
+                          id="o-tel-erreur"
+                          message={erreurs.telephone}
+                        />
                       )}
                     </div>
                     <div>
@@ -425,7 +434,10 @@ export default function CartPage() {
                         className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                       />
                       {erreurs.email && (
-                        <MessageErreur id="o-email-erreur" message={erreurs.email} />
+                        <MessageErreur
+                          id="o-email-erreur"
+                          message={erreurs.email}
+                        />
                       )}
                     </div>
                   </div>
@@ -458,7 +470,10 @@ export default function CartPage() {
                           checked={formData.reception === "retrait"}
                           onChange={() => {
                             modifier("reception", "retrait");
-                            setErreurs((prev) => ({ ...prev, adresse: undefined })); // plus d'adresse à demander
+                            setErreurs((prev) => ({
+                              ...prev,
+                              adresse: undefined,
+                            })); // plus d'adresse à demander
                           }}
                           className="accent-forest m-0"
                         />
@@ -487,7 +502,10 @@ export default function CartPage() {
                         className={`w-full p-[13px_16px] border border-(--line) rounded-[12px] text-[14.5px] bg-(--cream) text-(--ink) focus:outline-none focus:border-(--forest) focus:bg-(--white) focus:shadow-[0_0_0_3px_rgba(20,72,112,0.10)] transition-all${CHAMP_ROUGE}`}
                       />
                       {erreurs.adresse && (
-                        <MessageErreur id="o-adresse-erreur" message={erreurs.adresse} />
+                        <MessageErreur
+                          id="o-adresse-erreur"
+                          message={erreurs.adresse}
+                        />
                       )}
                     </div>
                   )}
@@ -595,9 +613,9 @@ export default function CartPage() {
                 Demande de devis envoyée
               </h2>
               <p className="text-(--slate) text-[15.5px] max-w-[44ch] mx-auto mb-[28px]">
-                Merci {orderDone.client.nom}, votre commande a bien été reçue.
-                Notre équipe vous recontacte sous 48h ouvrées pour confirmer le
-                prix, la disponibilité et la{" "}
+                Merci {orderDone.client.nom}, votre demande de devis a bien été
+                reçue. Notre équipe vous recontacte sous 48h ouvrées pour
+                confirmer le prix, la disponibilité et la{" "}
                 {orderDone.client.reception === "livraison"
                   ? "livraison."
                   : "date de retrait en atelier."}
