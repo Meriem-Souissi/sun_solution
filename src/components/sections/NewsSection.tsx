@@ -2,7 +2,12 @@
 
 import { useRef, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { NewsSlide } from "@/types/contenu";
+
+// Un document PDF ou un autre site s'ouvre dans un nouvel onglet ; une page du site, dans le même onglet
+const ouvreNouvelOnglet = (lien: string) =>
+  lien.startsWith("http") || lien.toLowerCase().endsWith(".pdf");
 
 // Les nouveautés PUBLIÉES dans l'admin, dans l'ordre du carrousel (lues par la page d'accueil).
 // Aucune nouveauté (ou contenu jamais reçu) : la section n'est pas affichée.
@@ -11,8 +16,9 @@ const NewsSection = ({ nouveautes }: { nouveautes: NewsSlide[] }) => {
 
   const scrollByStep = (direction: number) => {
     if (!trackRef.current) return;
-    const card = trackRef.current.querySelector(".project-card");
-    const step = card ? card.clientWidth + 24 : 340;
+    // Un pas = la largeur d'une carte + l'espace entre deux cartes (gap-4 = 16 px)
+    const card = trackRef.current.querySelector(".new-card");
+    const step = card ? card.clientWidth + 16 : 340;
     trackRef.current.scrollBy({ left: step * direction, behavior: "smooth" });
   };
 
@@ -29,8 +35,8 @@ const NewsSection = ({ nouveautes }: { nouveautes: NewsSlide[] }) => {
       if (isEnd) {
         track.scrollTo({ left: 0, behavior: "smooth" });
       } else {
-        const card = track.querySelector(".project-card");
-        const step = card ? card.clientWidth + 24 : 340;
+        const card = track.querySelector(".new-card");
+        const step = card ? card.clientWidth + 16 : 340;
         track.scrollBy({ left: step, behavior: "smooth" });
       }
     };
@@ -112,38 +118,67 @@ const NewsSection = ({ nouveautes }: { nouveautes: NewsSlide[] }) => {
 
       <div
         ref={trackRef}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-8 max-w-290 mx-auto no-scrollbar"
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-8 px-8 max-w-290 mx-auto no-scrollbar"
       >
         {nouveautes.map((slide) => (
-          <div
+          <article
             key={slide.id}
             className="new-card flex-none container snap-start bg-(--white) rounded-2xl overflow-hidden border border-(--line) shadow-md group"
           >
-            {/* w-70 md:w-85 */}
-            <div className="h-95 relative">
-              {/* overflow-hidden */}
-              <Image
-                src={slide.image}
-                alt={slide.title}
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
-              />
+            {/* Téléphone : image en haut, texte dessous. Ordinateur (md) : image à gauche, texte à droite */}
+            <div className="flex flex-col md:flex-row h-full">
+              {/* Image */}
+              <div className="relative h-56 sm:h-72 md:h-auto md:min-h-95 md:w-[58%] shrink-0 overflow-hidden">
+                <Image
+                  src={slide.image}
+                  alt={slide.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 680px"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+
+              {/* Texte : badge, titre, description, bouton */}
+              <div className="flex flex-col justify-center items-start gap-4 p-6 md:p-10 grow">
+                {slide.badge && (
+                  <span className="text-[11.5px] font-bold leading-none px-3 py-1.5 rounded-full text-(--gold-deep) bg-(--sage)">
+                    {slide.badge}
+                  </span>
+                )}
+                <h3 className="font-serif text-2xl md:text-[28px] font-medium leading-tight text-(--ink)">
+                  {slide.title}
+                </h3>
+                {slide.description && (
+                  <p className="text-(--slate) text-[15px] leading-relaxed sm:text-justify hyphens-auto">
+                    {slide.description}
+                  </p>
+                )}
+                {/* Bouton : seulement si un texte ET un lien sont remplis */}
+                {slide.ctaText && slide.ctaLink && (
+                  <Link
+                    href={slide.ctaLink}
+                    className="blue-button w-auto! flex-none! mt-2"
+                    {...(ouvreNouvelOnglet(slide.ctaLink) && {
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    })}
+                  >
+                    <span>{slide.ctaText}</span>
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </Link>
+                )}
+              </div>
             </div>
-            {/* <div className="p-6"> */}
-            {/* <span className="inline-block text-[11.5px] font-bold tracking-wider text-(--gold-deep) bg-(--sage) px-3 py-1 rounded-full mb-3">
-                {slide.badge}
-              </span> */}
-            {/* <span className="absolute top-4 left-4 z-10 text-[11.5px] font-bold leading-none px-3 py-1.5 rounded-full text-(--gold-deep) bg-(--sage) mb-3">
-                {slide.badge}
-              </span> */}
-            {/* <h3 className="font-serif text-lg font-medium mb-2">
-                {slide.title}
-              </h3> */}
-            {/* <p className="text-slateCustom text-sm leading-relaxed">
-                {slide.description}
-              </p> */}
-            {/* </div> */}
-          </div>
+          </article>
         ))}
       </div>
     </section>
