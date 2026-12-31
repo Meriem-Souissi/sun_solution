@@ -12,7 +12,11 @@ type EtapeDimensionsProps = {
 };
 
 // Étape 3 : les distances, la toiture ou la source, et la structure
-const EtapeDimensions = ({ formData, erreurs, handleChange }: EtapeDimensionsProps) => {
+const EtapeDimensions = ({
+  formData,
+  erreurs,
+  handleChange,
+}: EtapeDimensionsProps) => {
   // Options du type de structure
   const optionsStructure = [
     { value: "un étage", label: "Un étage" },
@@ -28,7 +32,7 @@ const EtapeDimensions = ({ formData, erreurs, handleChange }: EtapeDimensionsPro
       {formData.projectType === "pompage" ? (
         <>
           <TextField
-            label="Distance entre le champ PV et le local de la moto pompe *"
+            label="Distance entre le champ PV et le local de la motopompe *"
             name="distance_pv_motopompe"
             erreur={erreurs.distance_pv_motopompe}
             placeholder="Ex: 10 m"
@@ -37,7 +41,7 @@ const EtapeDimensions = ({ formData, erreurs, handleChange }: EtapeDimensionsPro
           />
 
           <RadioGroup
-            label="Disponibilité de local moto pompe *"
+            label="Disponibilité de local motopompe *"
             name="localPump"
             value={formData.localPump}
             options={[

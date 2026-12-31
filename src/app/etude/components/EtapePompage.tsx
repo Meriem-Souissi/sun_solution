@@ -12,11 +12,15 @@ type EtapePompageProps = {
 };
 
 // Étape 2 (pompage) : la moto pompe, l'espace des modules et la culture
-const EtapePompage = ({ formData, erreurs, handleChange }: EtapePompageProps) => {
+const EtapePompage = ({
+  formData,
+  erreurs,
+  handleChange,
+}: EtapePompageProps) => {
   return (
     <div className="space-y-4">
       <TextField
-        label="Puissance de la moto pompe *"
+        label="Puissance de la motopompe *"
         name="pPuissanceMoteur"
         erreur={erreurs.pPuissanceMoteur}
         placeholder="En chevaux (HP)"
